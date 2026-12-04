@@ -1,231 +1,583 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的在线小工具</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Focus Radio - 专注纯音乐电台</title>
   <style>
-    /* 1. 全局变量：方便一键修改主色调 */
     :root {
-      --primary: #2563eb;       /* 主题蓝 */
-      --primary-hover: #1d4ed8; /* 悬停深蓝 */
-      --bg-color: #f8fafc;      /* 页面浅灰背景 */
-      --card-bg: #ffffff;       /* 卡片纯白背景 */
-      --text-main: #1e293b;     /* 主要文字颜色 */
-      --text-muted: #64748b;    /* 次要提示文字 */
-      --border: #e2e8f0;        /* 边框颜色 */
-      --radius: 12px;           /* 圆角大小 */
+      --bg: #121417;
+      --card: #1c1f24;
+      --text: #e6e8eb;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --border: #30363d;
     }
 
-    /* 2. 基础重置与居中布局 */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      line-height: 1.6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      padding: 20px;
-    }
-
-    /* 3. 主卡片容器 */
-    .container {
-      background: var(--card-bg);
-      width: 100%;
-      max-width: 600px;
-      padding: 32px;
-      border-radius: var(--radius);
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-      border: 1px solid var(--border);
-    }
-
-    header {
-      margin-bottom: 24px;
-      text-align: center;
-    }
-
-    header h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    header p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    /* 4. 表单与输入框样式 */
-    .input-group {
-      margin-bottom: 20px;
-    }
-
-    label {
-      display: block;
-      font-weight: 600;
-      font-size: 0.9rem;
-      margin-bottom: 8px;
-    }
-
-    textarea, input[type="text"] {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 1rem;
-      font-family: inherit;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      resize: vertical;
-    }
-
-    textarea:focus, input[type="text"]:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    }
-
-    /* 5. 按钮组 */
-    .btn-group {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    button {
-      flex: 1;
-      padding: 12px 20px;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-primary {
-      background-color: var(--primary);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background-color: #f1f5f9;
-      color: var(--text-main);
-    }
-
-    .btn-secondary:hover {
-      background-color: #e2e8f0;
-    }
-
-    /* 6. 结果展示区 */
-    .result-box {
-      background-color: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
       padding: 16px;
-      display: none; /* 默认隐藏，有结果时显示 */
     }
 
-    .result-header {
+    .container {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 1.3rem; font-weight: 600; }
+    .pip-btn {
+      background: rgba(88, 166, 255, 0.12);
+      border: 1px solid rgba(88, 166, 255, 0.3);
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .pip-btn:hover { background: rgba(88, 166, 255, 0.22); }
+
+    .subtitle {
       font-size: 0.85rem;
-      color: var(--text-muted);
+      color: var(--muted);
+      margin-bottom: 20px;
+      text-align: left;
     }
 
-    .copy-btn {
-      flex: none;
-      padding: 4px 10px;
-      font-size: 0.8rem;
-      background: white;
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .theme-btn {
+      background: transparent;
       border: 1px solid var(--border);
-      color: var(--text-main);
+      color: var(--text);
+      padding: 10px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn.active {
+      background: var(--accent);
+      color: #0d1117;
+      border-color: var(--accent);
+      font-weight: 600;
     }
 
-    .copy-btn:hover {
-      background: #f1f5f9;
+    .now-playing {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .station-name { font-size: 0.92rem; font-weight: 500; }
+    .status-text { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .ctrl-btn {
+      background: #262b33;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+    .ctrl-btn:hover { background: #30363d; }
+    .ctrl-btn.primary {
+      background: var(--accent);
+      color: #0d1117;
+      border: none;
+      font-weight: 600;
+      padding: 8px 20px;
+    }
+    .ctrl-btn.shuffle-on {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
-    #outputText {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.95rem;
-      word-break: break-all;
-      white-space: pre-wrap;
+    .volume-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    input[type="range"] {
+      width: 130px;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
 
-    footer {
-      margin-top: 24px;
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+    .timer-section {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+    .timer-display {
+      font-size: 2.6rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    .timer-presets {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .preset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .preset-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    @media (max-width: 340px), (max-height: 360px) {
+      body { padding: 6px; }
+      .container {
+        padding: 14px 12px;
+        border-radius: 12px;
+        border: none;
+        box-shadow: none;
+        display: flex;
+        flex-direction: column;
+      }
+      .subtitle, .themes, .volume-box, .timer-presets, .pip-btn, .header-row, #shuffleBtn {
+        display: none !important;
+      }
+      .timer-section {
+        border-top: none;
+        padding-top: 0;
+        order: -1;
+      }
+      .timer-display {
+        font-size: 2.4rem;
+        margin-bottom: 8px;
+      }
+      .now-playing {
+        padding: 6px 8px;
+        margin-bottom: 10px;
+      }
+      .station-name { font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .status-text { display: none; }
+      .controls { gap: 6px; margin-bottom: 8px; }
+      .ctrl-btn { padding: 6px 10px; font-size: 0.8rem; }
     }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <!-- 头部标题区 -->
-    <header>
-      <h1>⚡ 文本处理小工具</h1>
-      <p>输入内容并点击运行，测试你的 GitHub Pages 网页工具</p>
-    </header>
+<div class="container" id="appContainer">
+  <div class="header-row">
+    <h1>Focus Radio</h1>
+    <button class="pip-btn" id="pipBtn" title="弹出置顶迷你悬浮窗">🗗 悬浮小窗</button>
+  </div>
+  <p class="subtitle">纯音乐电台 · 沉浸专注</p>
 
-    <!-- 输入区 -->
-    <div class="input-group">
-      <label for="userInput">输入内容：</label>
-      <textarea id="userInput" rows="4" placeholder="在这里输入任何文字进行测试..."></textarea>
-    </div>
-
-    <!-- 操作按钮区 -->
-    <div class="btn-group">
-      <button class="btn-primary" id="runBtn">执行转换</button>
-      <button class="btn-secondary" id="clearBtn">清空内容</button>
-    </div>
-
-    <!-- 结果输出区 -->
-    <div class="result-box" id="resultBox">
-      <div class="result-header">
-        <span>处理结果：</span>
-        <button class="copy-btn" id="copyBtn">复制结果</button>
-      </div>
-      <div id="outputText"></div>
-    </div>
-
-    <!-- 底部版权/返回主页链接 -->
-    <footer>
-      <p>Hosted on GitHub Pages</p>
-    </footer>
+  <div class="themes">
+    <button class="theme-btn active" data-theme="game">🌾 星露谷</button>
+    <button class="theme-btn" data-theme="piano">🎹 轻柔钢琴</button>
+    <button class="theme-btn" data-theme="nature">🌲 自然白噪</button>
   </div>
 
-  <!-- 7. JavaScript 交互逻辑框架 -->
-  <script>
-    // 获取页面元素
-    const userInput = document.getElementById('userInput');
-    const runBtn = document.getElementById('runBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const resultBox = document.getElementById('resultBox');
-    const outputText = document.getElementById('outputText');
-    const copyBtn = document.getElementById('copyBtn');
+  <div class="now-playing">
+    <div class="station-name" id="stationName">准备就绪</div>
+    <div class="status-text" id="statusText">点击播放开始收听</div>
+  </div>
 
-    // 【核心业务逻辑】未来你只需要修改这个函数里的算法即可
-    function processData(rawText) {
-      // 示例功能：统计字数，并将所有英文字母转为大写
-      const charCount = rawText.length;
-      const upperText = rawText.toUpperCase();
-      return `字符总数：${charCount} 个\n转换结果：\n${upperText}`;
+  <div class="controls">
+    <button class="ctrl-btn shuffle-on" id="shuffleBtn">🔀 随机: 开</button>
+    <button class="ctrl-btn primary" id="playPauseBtn">▶ 播放</button>
+    <button class="ctrl-btn" id="nextBtn">⏭ 切台</button>
+  </div>
+
+  <div class="volume-box">
+    <span>🔈</span>
+    <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.7" />
+    <span id="volumeVal">70%</span>
+  </div>
+
+  <div class="timer-section">
+    <div class="timer-display" id="timerDisplay">25:00</div>
+    <div class="timer-presets">
+      <button class="preset-btn" data-min="15">15分钟</button>
+      <button class="preset-btn" data-min="25">25分钟</button>
+      <button class="preset-btn" data-min="45">45分钟</button>
+      <button class="preset-btn" data-min="60">60分钟</button>
+    </div>
+    <div class="controls" style="margin-bottom: 0;">
+      <button class="ctrl-btn primary" id="timerStartBtn">开始专注</button>
+      <button class="ctrl-btn" id="timerResetBtn">重置</button>
+    </div>
+  </div>
+</div>
+
+<audio id="audioPlayer" crossorigin="anonymous"></audio>
+<div id="ytPlayerBox" style="width:1px;height:1px;overflow:hidden;position:absolute;left:-9999px;"></div>
+
+<script>
+  // 钢琴和自然主题继续使用公开音频流
+  const STREAMS = {
+    piano: [
+      { name: "Whisperings Solo Piano", url: "https://pianosolo.streamguys1.com/live" },
+      { name: "Radio Swiss Classic", url: "https://stream.srg-ssr.ch/m/rsc_de/mp3_128" },
+      { name: "SomaFM - Groove Salad Classic", url: "https://ice1.somafm.com/gsclassic-128-mp3" }
+    ],
+    nature: [
+      { name: "OpenFM - Nature Sounds", url: "https://stream.open.fm/107" },
+      { name: "SomaFM - Deep Space One", url: "https://ice1.somafm.com/deepspaceone-128-mp3" },
+      { name: "SomaFM - Fluid Instrumental", url: "https://ice1.somafm.com/fluid-128-mp3" }
+    ]
+  };
+
+  // 星露谷主题使用 YouTube 合集视频 ID
+  const STARDEW_VIDEOS = [
+    { name: "Stardew Valley - Relaxing Mix", videoId: "JJCFQtTPq_8" },
+    { name: "Stardew Valley - Study & Sleep Mix", videoId: "XNCUBjmrGxw" },
+    { name: "Stardew Valley - Chill Beats", videoId: "meCz727ZJ5w" }
+  ];
+
+  let currentTheme = "game";
+  let currentIndex = 0;
+  let isShuffle = true;
+  let isPlaying = false;
+  let ytPlayer = null;
+  let ytReady = false;
+
+  const audio = document.getElementById("audioPlayer");
+  const stationNameEl = document.getElementById("stationName");
+  const statusTextEl = document.getElementById("statusText");
+  const playPauseBtn = document.getElementById("playPauseBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const shuffleBtn = document.getElementById("shuffleBtn");
+  const volumeSlider = document.getElementById("volumeSlider");
+  const volumeVal = document.getElementById("volumeVal");
+
+  audio.volume = 0.7;
+
+  // 加载 YouTube IFrame API
+  const ytScript = document.createElement("script");
+  ytScript.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(ytScript);
+
+  window.onYouTubeIframeAPIReady = function () {
+    ytPlayer = new YT.Player("ytPlayerBox", {
+      height: "1",
+      width: "1",
+      videoId: STARDEW_VIDEOS[0].videoId,
+      playerVars: { autoplay: 0, controls: 0 },
+      events: {
+        onReady: () => {
+          ytReady = true;
+          ytPlayer.setVolume(Math.round(audio.volume * 100));
+          if (currentTheme === "game") {
+            stationNameEl.textContent = STARDEW_VIDEOS[currentIndex].name;
+          }
+        }
+      }
+    });
+  };
+
+  function stopAudioStream() {
+    audio.pause();
+  }
+
+  function stopYouTubeStream() {
+    if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+      ytPlayer.pauseVideo();
+    }
+  }
+
+  function loadStation(theme, index, autoPlay = true) {
+    if (theme === "game") {
+      stopAudioStream();
+      currentIndex = index % STARDEW_VIDEOS.length;
+      const item = STARDEW_VIDEOS[currentIndex];
+      stationNameEl.textContent = item.name;
+
+      if (!ytReady || !ytPlayer) {
+        statusTextEl.textContent = "YouTube 播放器加载中...";
+        return;
+      }
+
+      ytPlayer.loadVideoById(item.videoId);
+      if (autoPlay) {
+        ytPlayer.playVideo();
+        isPlaying = true;
+        playPauseBtn.textContent = "⏸ 暂停";
+        statusTextEl.textContent = "正在播放星露谷合集";
+      } else {
+        ytPlayer.pauseVideo();
+        isPlaying = false;
+        playPauseBtn.textContent = "▶ 播放";
+        statusTextEl.textContent = "已暂停";
+      }
+      return;
     }
 
-    // 绑定“
+    stopYouTubeStream();
+    const list = STREAMS[theme];
+    currentIndex = index % list.length;
+    const station = list[currentIndex];
+
+    stationNameEl.textContent = station.name;
+    statusTextEl.textContent = "正在缓冲电台流...";
+    audio.src = station.url;
+
+    if (autoPlay) {
+      audio.play().then(() => {
+        isPlaying = true;
+        playPauseBtn.textContent = "⏸ 暂停";
+        statusTextEl.textContent = "正在直播中";
+      }).catch(() => {
+        isPlaying = false;
+        playPauseBtn.textContent = "▶ 播放";
+        statusTextEl.textContent = "加载失败或被浏览器拦截，请点击切台";
+      });
+    }
+  }
+
+  document.querySelectorAll(".theme-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentTheme = btn.dataset.theme;
+      const len = currentTheme === "game" ? STARDEW_VIDEOS.length : STREAMS[currentTheme].length;
+      const startIndex = isShuffle ? Math.floor(Math.random() * len) : 0;
+      loadStation(currentTheme, startIndex, true);
+    });
+  });
+
+  playPauseBtn.addEventListener("click", () => {
+    if (currentTheme === "game") {
+      if (!ytReady || !ytPlayer) {
+        statusTextEl.textContent = "播放器准备中，请稍后再试";
+        return;
+      }
+      if (isPlaying) {
+        ytPlayer.pauseVideo();
+        isPlaying = false;
+        playPauseBtn.textContent = "▶ 播放";
+        statusTextEl.textContent = "已暂停";
+      } else {
+        if (!ytPlayer.getVideoData || !ytPlayer.getVideoData().video_id) {
+          ytPlayer.loadVideoById(STARDEW_VIDEOS[currentIndex].videoId);
+        }
+        ytPlayer.playVideo();
+        isPlaying = true;
+        playPauseBtn.textContent = "⏸ 暂停";
+        statusTextEl.textContent = "正在播放星露谷合集";
+      }
+      return;
+    }
+
+    if (!audio.src) {
+      loadStation(currentTheme, 0, true);
+      return;
+    }
+    if (isPlaying) {
+      audio.pause();
+      isPlaying = false;
+      playPauseBtn.textContent = "▶ 播放";
+      statusTextEl.textContent = "已暂停";
+    } else {
+      audio.play();
+      isPlaying = true;
+      playPauseBtn.textContent = "⏸ 暂停";
+      statusTextEl.textContent = "正在直播中";
+    }
+  });
+
+  nextBtn.addEventListener("click", () => {
+    const len = currentTheme === "game" ? STARDEW_VIDEOS.length : STREAMS[currentTheme].length;
+    let nextIndex;
+    if (isShuffle && len > 1) {
+      do {
+        nextIndex = Math.floor(Math.random() * len);
+      } while (nextIndex === currentIndex);
+    } else {
+      nextIndex = (currentIndex + 1) % len;
+    }
+    loadStation(currentTheme, nextIndex, true);
+  });
+
+  shuffleBtn.addEventListener("click", () => {
+    isShuffle = !isShuffle;
+    shuffleBtn.textContent = isShuffle ? "🔀 随机: 开" : "🔁 顺序: 开";
+    shuffleBtn.classList.toggle("shuffle-on", isShuffle);
+  });
+
+  volumeSlider.addEventListener("input", (e) => {
+    const val = parseFloat(e.target.value);
+    audio.volume = val;
+    if (ytReady && ytPlayer && typeof ytPlayer.setVolume === "function") {
+      ytPlayer.setVolume(Math.round(val * 100));
+    }
+    volumeVal.textContent = Math.round(val * 100) + "%";
+  });
+
+  audio.addEventListener("error", () => {
+    if (isPlaying && currentTheme !== "game") {
+      statusTextEl.textContent = "连接中断，正在自动切换...";
+      setTimeout(() => nextBtn.click(), 1500);
+    }
+  });
+
+  // --- 专注倒计时逻辑 ---
+  let defaultSeconds = 25 * 60;
+  let remainingSeconds = defaultSeconds;
+  let timerInterval = null;
+
+  const timerDisplay = document.getElementById("timerDisplay");
+  const timerStartBtn = document.getElementById("timerStartBtn");
+  const timerResetBtn = document.getElementById("timerResetBtn");
+
+  function updateTimerUI() {
+    const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+    const secs = String(remainingSeconds % 60).padStart(2, "0");
+    const timeStr = `${mins}:${secs}`;
+    timerDisplay.textContent = timeStr;
+    document.title = timerInterval ? `[${timeStr}] Focus Radio` : "Focus Radio - 专注纯音乐电台";
+  }
+
+  function playEndBeep() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(528, ctx.currentTime);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.5);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 1.5);
+  }
+
+  timerStartBtn.addEventListener("click", () => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerStartBtn.textContent = "继续专注";
+      updateTimerUI();
+    } else {
+      timerStartBtn.textContent = "暂停计时";
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds--;
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerStartBtn.textContent = "开始专注";
+          updateTimerUI();
+          playEndBeep();
+          alert("专注时间结束！");
+        }
+      }, 1000);
+    }
+  });
+
+  timerResetBtn.addEventListener("click", () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    remainingSeconds = defaultSeconds;
+    timerStartBtn.textContent = "开始专注";
+    updateTimerUI();
+  });
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      defaultSeconds = parseInt(btn.dataset.min, 10) * 60;
+      remainingSeconds = defaultSeconds;
+      timerStartBtn.textContent = "开始专注";
+      updateTimerUI();
+    });
+  });
+
+  // --- 悬浮小窗 ---
+  const pipBtn = document.getElementById("pipBtn");
+  const appContainer = document.getElementById("appContainer");
+
+  pipBtn.addEventListener("click", async () => {
+    if ("documentPictureInPicture" in window) {
+      try {
+        const pipWindow = await documentPictureInPicture.requestWindow({
+          width: 280,
+          height: 220
+        });
+
+        [...document.styleSheets].forEach((styleSheet) => {
+          try {
+            const cssRules = [...styleSheet.cssRules].map((rule) => rule.cssText).join("");
+            const style = document.createElement("style");
+            style.textContent = cssRules;
+            pipWindow.document.head.appendChild(style);
+          } catch (e) {}
+        });
+
+        pipWindow.document.body.appendChild(appContainer);
+        pipWindow.addEventListener("pagehide", () => {
+          document.body.appendChild(appContainer);
+        });
+        return;
+      } catch (err) {
+        console.warn("画中画打开失败，降级为普通弹窗:", err);
+      }
+    }
+
+    window.open(
+      window.location.href,
+      "FocusRadioMini",
+      "width=280,height=230,menubar=no,toolbar=no,location=no,status=no"
+    );
+  });
+  
+</script>
+
+</body>
+</html>
+
