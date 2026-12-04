@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的在线小工具</title>
+  <style>
+    /* 1. 全局变量：方便一键修改主色调 */
+    :root {
+      --primary: #2563eb;       /* 主题蓝 */
+      --primary-hover: #1d4ed8; /* 悬停深蓝 */
+      --bg-color: #f8fafc;      /* 页面浅灰背景 */
+      --card-bg: #ffffff;       /* 卡片纯白背景 */
+      --text-main: #1e293b;     /* 主要文字颜色 */
+      --text-muted: #64748b;    /* 次要提示文字 */
+      --border: #e2e8f0;        /* 边框颜色 */
+      --radius: 12px;           /* 圆角大小 */
+    }
+
+    /* 2. 基础重置与居中布局 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* 3. 主卡片容器 */
+    .container {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 600px;
+      padding: 32px;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+      border: 1px solid var(--border);
+    }
+
+    header {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* 4. 表单与输入框样式 */
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* 5. 按钮组 */
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background-color: #e2e8f0;
+    }
+
+    /* 6. 结果展示区 */
+    .result-box {
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: none; /* 默认隐藏，有结果时显示 */
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      flex: none;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .copy-btn:hover {
+      background: #f1f5f9;
+    }
+
+    #outputText {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      word-break: break-all;
+      white-space: pre-wrap;
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 头部标题区 -->
+    <header>
+      <h1>⚡ 文本处理小工具</h1>
+      <p>输入内容并点击运行，测试你的 GitHub Pages 网页工具</p>
+    </header>
+
+    <!-- 输入区 -->
+    <div class="input-group">
+      <label for="userInput">输入内容：</label>
+      <textarea id="userInput" rows="4" placeholder="在这里输入任何文字进行测试..."></textarea>
+    </div>
+
+    <!-- 操作按钮区 -->
+    <div class="btn-group">
+      <button class="btn-primary" id="runBtn">执行转换</button>
+      <button class="btn-secondary" id="clearBtn">清空内容</button>
+    </div>
+
+    <!-- 结果输出区 -->
+    <div class="result-box" id="resultBox">
+      <div class="result-header">
+        <span>处理结果：</span>
+        <button class="copy-btn" id="copyBtn">复制结果</button>
+      </div>
+      <div id="outputText"></div>
+    </div>
+
+    <!-- 底部版权/返回主页链接 -->
+    <footer>
+      <p>Hosted on GitHub Pages</p>
+    </footer>
+  </div>
+
+  <!-- 7. JavaScript 交互逻辑框架 -->
+  <script>
+    // 获取页面元素
+    const userInput = document.getElementById('userInput');
+    const runBtn = document.getElementById('runBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const resultBox = document.getElementById('resultBox');
+    const outputText = document.getElementById('outputText');
+    const copyBtn = document.getElementById('copyBtn');
+
+    // 【核心业务逻辑】未来你只需要修改这个函数里的算法即可
+    function processData(rawText) {
+      // 示例功能：统计字数，并将所有英文字母转为大写
+      const charCount = rawText.length;
+      const upperText = rawText.toUpperCase();
+      return `字符总数：${charCount} 个\n转换结果：\n${upperText}`;
+    }
+
+    // 绑定“
