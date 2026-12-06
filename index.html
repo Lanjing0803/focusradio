@@ -1,128 +1,309 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Focus Radio</title>
   <style>
     :root {
-      --bg: #121417;
-      --card: #1c1f24;
-      --text: #e6e8eb;
-      --muted: #8b949e;
-      --accent: #58a6ff;
-      --border: #30363d;
+      --bg-outer: #eef0f2;
+      --ink: #17181a;
+      --muted: #52555a;
+      --surface-soft: rgba(255, 255, 255, 0.52);
+      --surface-strong: rgba(255, 255, 255, 0.88);
+      --border-soft: rgba(23, 24, 26, 0.12);
+      --shadow-soft: 0 24px 60px -18px rgba(15, 23, 42, 0.14);
+      --theme-grad: radial-gradient(circle at 12% 50%, #9bff00 0%, rgba(155, 255, 0, 0.42) 32%, rgba(214, 248, 134, 0.16) 58%, #f4f5f6 82%),
+        linear-gradient(105deg, #a8ff1a 0%, #dff8a2 38%, #f4f5f6 72%);
+      --pip-grad: linear-gradient(120deg, #c9ff56 0%, #f4f5f6 82%);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .stage.theme-light {
+      --theme-grad: radial-gradient(circle at 14% 48%, #fff394 0%, rgba(255, 243, 148, 0.55) 36%, rgba(254, 249, 205, 0.25) 62%, #f6f6f4 86%),
+        linear-gradient(105deg, #fff5a8 0%, #fef9d2 45%, #f5f5f4 78%);
+      --pip-grad: linear-gradient(120deg, #fff39e 0%, #f6f6f4 84%);
+    }
+
+    .stage.theme-ost {
+      --theme-grad: radial-gradient(circle at 15% 50%, #dfe3e8 0%, rgba(223, 227, 232, 0.55) 45%, #eceef1 85%),
+        linear-gradient(105deg, #e2e5e9 0%, #eef0f2 55%, #f3f4f6 100%);
+      --pip-grad: linear-gradient(120deg, #e2e5e9 0%, #f3f4f6 84%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--ink);
       min-height: 100vh;
-      padding: 16px;
-    }
-
-    .container {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      width: 100%;
-      max-width: 420px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-      text-align: center;
-      position: relative;
-    }
-
-    .header-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 22px;
+      justify-content: center;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    h1 { font-size: 1.3rem; font-weight: 600; }
-
-    .pip-btn {
-      background: rgba(88, 166, 255, 0.12);
-      border: 1px solid rgba(88, 166, 255, 0.3);
-      color: var(--accent);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .pip-btn:hover { background: rgba(88, 166, 255, 0.22); }
-
-    .themes {
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      min-height: 510px;
+      border-radius: 32px;
+      overflow: hidden;
+      background: var(--theme-grad);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(255, 255, 255, 0.78);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 20px;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 36px 40px;
+      gap: 28px;
+      transition: background 0.45s ease;
     }
 
-    .theme-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 6px;
-      border-radius: 10px;
+    /* 左侧主题列表（无虚线弧线） */
+    .track-zone {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 13px 16px;
+      text-align: left;
       cursor: pointer;
-      font-size: 0.88rem;
-      transition: all 0.2s;
+      color: var(--ink);
+      font-family: inherit;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      opacity: 0.78;
     }
 
-    .theme-btn:hover { border-color: var(--accent); }
+    .track-item:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.72);
+      transform: translateX(4px);
+    }
 
-    .theme-btn.active {
-      background: var(--accent);
-      color: #0d1117;
-      border-color: var(--accent);
+    .track-item.active {
+      opacity: 1;
+      background: var(--surface-strong);
+      border-color: rgba(23, 24, 26, 0.22);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+      transform: translateX(6px);
+    }
+
+    .node-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .track-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .track-label {
+      font-size: 1rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .track-sub {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* 右侧 Timer 区 */
+    .right-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .focus-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      font-size: 0.76rem;
       font-weight: 600;
+      color: var(--ink);
     }
 
-    .controls {
+    /* 参考截图中的上下双行紧凑大数字排版 */
+    .stacked-clock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.92;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .clock-part {
+      font-size: 5rem;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .preset-pill {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-pill:hover,
+    .preset-pill.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    /* 参考截图三键布局：左 Reset 图标 | 中 Start/Pause 图标 | 右 Float 图标 */
+    .timer-dock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .side-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .side-icon-btn:hover {
+      background: var(--surface-strong);
+      transform: translateY(-1px);
+    }
+
+    .side-icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .start-pill-btn {
+      height: 46px;
+      padding: 0 22px;
+      border-radius: 16px;
+      background: var(--ink);
+      color: #ffffff;
+      border: none;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 10px 22px rgba(23, 24, 26, 0.16);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .start-pill-btn:hover {
+      background: #2b2e33;
+      transform: translateY(-1px);
+    }
+
+    .start-pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 独立放在 Timer 下方的音乐 Play 按钮 */
+    .music-bar {
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      width: 100%;
+      max-width: 220px;
       display: flex;
       justify-content: center;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 22px;
     }
 
-    .ctrl-btn {
-      background: #262b33;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 8px;
+    .music-play-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      border: 1px solid rgba(23, 24, 26, 0.16);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 650;
       cursor: pointer;
-      font-size: 0.85rem;
-      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .ctrl-btn:hover { background: #30363d; }
-
-    .ctrl-btn.primary {
-      background: var(--accent);
-      color: #0d1117;
-      border: none;
-      font-weight: 600;
-      padding: 9px 22px;
+    .music-play-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
     }
 
-    .ctrl-btn.shuffle-on {
-      border-color: var(--accent);
-      color: var(--accent);
+    .music-play-btn.playing {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
     }
 
-    /* 完全隐身的 Bilibili 后台播放器（始终留在原页面不移动） */
     .bili-hidden-box {
       position: absolute;
       width: 1px;
@@ -132,106 +313,95 @@
       pointer-events: none;
     }
 
-    .timer-section {
-      border-top: 1px solid var(--border);
-      padding-top: 20px;
-    }
+    @media (max-width: 720px) {
+      .stage {
+        grid-template-columns: 1fr;
+        padding: 24px 20px;
+      }
 
-    .timer-display {
-      font-size: 2.6rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 2px;
-      margin-bottom: 12px;
-      color: var(--text);
-    }
-
-    .timer-presets {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .preset-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .preset-btn:hover { color: var(--text); border-color: var(--muted); }
-
-    .pip-placeholder {
-      font-size: 0.85rem;
-      color: var(--muted);
-      padding: 18px 0;
+      .track-item,
+      .track-item.active,
+      .track-item:hover {
+        transform: none;
+      }
     }
   </style>
 </head>
 <body>
 
-  <div class="container" id="appContainer">
-    <div class="header-row">
-      <h1>Focus Radio</h1>
-      <button class="pip-btn" id="pipBtn" title="仅将倒计时弹出为置顶小窗">🗗 悬浮倒计时</button>
+  <div class="stage" id="stage">
+    <!-- 左侧主题列表 -->
+    <div class="track-zone" id="trackList">
+      <button class="track-item active" data-theme="stardew">
+        <span class="node-icon" aria-hidden="true">🌻</span>
+        <span class="track-meta">
+          <span class="track-label">01 Stardew Valley</span>
+          <span class="track-sub" id="sub-stardew">Ready · 3 tracks</span>
+        </span>
+      </button>
+
+      <button class="track-item" data-theme="light">
+        <span class="node-icon" aria-hidden="true">🎹</span>
+        <span class="track-meta">
+          <span class="track-label">02 Light Music</span>
+          <span class="track-sub" id="sub-light">Ready · 3 tracks</span>
+        </span>
+      </button>
+
+      <button class="track-item" data-theme="ost">
+        <span class="node-icon" aria-hidden="true">🎬</span>
+        <span class="track-meta">
+          <span class="track-label">03 OST</span>
+          <span class="track-sub" id="sub-ost">Ready · Soft vol</span>
+        </span>
+      </button>
     </div>
 
-    <!-- 三个主题按钮 -->
-    <div class="themes">
-      <button class="theme-btn active" data-theme="stardew">🌾 星露谷</button>
-      <button class="theme-btn" data-theme="light">🎵 轻音乐</button>
-      <button class="theme-btn" data-theme="ost">🎬 OST</button>
+    <!-- 右侧 Timer 区 -->
+    <div class="right-zone">
+      <div class="focus-badge">🧠 <span>Focus</span></div>
+
+      <div class="stacked-clock" aria-live="polite">
+        <span class="clock-part" id="clockMin">20</span>
+        <span class="clock-part" id="clockSec">00</span>
+      </div>
+
+      <div class="preset-row">
+        <button class="preset-pill active" data-min="20">20m</button>
+        <button class="preset-pill" data-min="45">45m</button>
+        <button class="preset-pill" data-min="60">60m</button>
+      </div>
+
+      <!-- 左 Reset 图标 | 中 Start 图标键 | 右 Float 图标 -->
+      <div class="timer-dock">
+        <button class="side-icon-btn" id="resetBtn" title="Reset timer">↺</button>
+        <button class="start-pill-btn" id="timerStartBtn">
+          <span id="timerIcon">▶</span>
+          <span id="timerLabel">Start</span>
+        </button>
+        <button class="side-icon-btn" id="pipBtn" title="Float timer">⧉</button>
+      </div>
+
+      <!-- 独立放在 Timer 下方的音乐播放按钮 -->
+      <div class="music-bar">
+        <button class="music-play-btn" id="musicPlayBtn">
+          <span>♪</span>
+          <span id="musicLabel">Play</span>
+        </button>
+      </div>
     </div>
 
-    <!-- 播放控制区 -->
-    <div class="controls">
-      <button class="ctrl-btn shuffle-on" id="shuffleBtn">🔀 随机: 开</button>
-      <button class="ctrl-btn primary" id="playPauseBtn">▶ 播放</button>
-      <button class="ctrl-btn" id="nextBtn">⏭ 切台</button>
-    </div>
-
-    <!-- 后台隐身 Bilibili 播放器（稳固留在主页面，切换悬浮窗不会打断播放） -->
+    <!-- 后台隐身 Bilibili 播放器（始终留存主页面，切换悬浮窗不打断） -->
     <div class="bili-hidden-box">
       <iframe id="biliFrame" src="" scrolling="no" frameborder="0" allow="autoplay; fullscreen"></iframe>
-    </div>
-
-    <!-- 专注倒计时区 -->
-    <div class="timer-section" id="timerSection">
-      <div class="timer-display" id="timerDisplay">25:00</div>
-      <div class="timer-presets" id="timerPresets">
-        <button class="preset-btn" data-min="15">15分钟</button>
-        <button class="preset-btn" data-min="25">25分钟</button>
-        <button class="preset-btn" data-min="45">45分钟</button>
-        <button class="preset-btn" data-min="60">60分钟</button>
-      </div>
-      <div class="controls" style="margin-bottom: 0;">
-        <button class="ctrl-btn primary" id="timerStartBtn">开始专注</button>
-        <button class="ctrl-btn" id="timerResetBtn">重置</button>
-      </div>
     </div>
   </div>
 
   <script>
     const PLAYLISTS = {
-      stardew: [
-        "BV1SPy1BpEBp",
-        "BV19G1jBEEve",
-        "BV1K7kyzZErY"
-      ],
-      light: [
-        "BV1rNHa61EGx",
-        "BV19LYw61ECx",
-        "BV1334i6dEfw"
-      ],
-      ost: [
-        "BV1xw6ZBBEUt",
-        "BV1N1ai6cE65",
-        "BV1RJgpzPE97"
-      ]
+      stardew: ["BV1SPy1BpEBp", "BV19G1jBEEve", "BV1K7kyzZErY"],
+      light: ["BV1rNHa61EGx", "BV19LYw61ECx", "BV1334i6dEfw"],
+      ost: ["BV1xw6ZBBEUt", "BV1N1ai6cE65", "BV1RJgpzPE97"]
     };
 
     const THEME_VOLUMES = {
@@ -240,214 +410,271 @@
       ost: 0.45
     };
 
+    const PIP_BACKGROUNDS = {
+      stardew: "linear-gradient(120deg, #c9ff56 0%, #f4f5f6 82%)",
+      light: "linear-gradient(120deg, #fff39e 0%, #f6f6f4 84%)",
+      ost: "linear-gradient(120deg, #e2e5e9 0%, #f3f4f6 84%)"
+    };
+
     let currentTheme = "stardew";
     let currentIndex = 0;
-    let isShuffle = true;
     let isPlaying = false;
+    let pipWindowRef = null;
 
-    const playPauseBtn = document.getElementById("playPauseBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const shuffleBtn = document.getElementById("shuffleBtn");
+    let totalSeconds = 20 * 60;
+    let remainingSeconds = totalSeconds;
+    let timerInterval = null;
+
+    const stage = document.getElementById("stage");
+    const musicPlayBtn = document.getElementById("musicPlayBtn");
+    const musicLabel = document.getElementById("musicLabel");
+    const timerStartBtn = document.getElementById("timerStartBtn");
+    const timerIcon = document.getElementById("timerIcon");
+    const timerLabel = document.getElementById("timerLabel");
+    const resetBtn = document.getElementById("resetBtn");
     const biliFrame = document.getElementById("biliFrame");
+    const clockMin = document.getElementById("clockMin");
+    const clockSec = document.getElementById("clockSec");
+
+    function formatMS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return { m, s, text: `${m}:${s}` };
+    }
+
+    function updateTrackSubtitles() {
+      ["stardew", "light", "ost"].forEach(theme => {
+        const el = document.getElementById(`sub-${theme}`);
+        if (!el) return;
+        const count = PLAYLISTS[theme].length;
+        const volTag = theme === "ost" ? "Soft vol" : `${count} tracks`;
+        if (theme === currentTheme && isPlaying) {
+          el.textContent = `Playing #${currentIndex + 1} · ${volTag}`;
+        } else {
+          el.textContent = `Ready · ${volTag}`;
+        }
+      });
+    }
+
+    function syncPipThemeAndState() {
+      if (!pipWindowRef || pipWindowRef.closed) return;
+      const pipBody = pipWindowRef.document.body;
+      const pipPlay = pipWindowRef.document.getElementById("pipPlay");
+      if (pipBody) pipBody.style.background = PIP_BACKGROUNDS[currentTheme] || PIP_BACKGROUNDS.stardew;
+      if (pipPlay) pipPlay.textContent = isPlaying ? "❚❚" : "♪";
+    }
+
+    function syncPlaybackUI() {
+      musicLabel.textContent = isPlaying ? "Pause" : "Play";
+      musicPlayBtn.classList.toggle("playing", isPlaying);
+      updateTrackSubtitles();
+      syncPipThemeAndState();
+    }
+
+    function applyThemeVisual(theme) {
+      stage.classList.remove("theme-light", "theme-ost");
+      if (theme === "light") stage.classList.add("theme-light");
+      if (theme === "ost") stage.classList.add("theme-ost");
+
+      document.querySelectorAll(".track-item").forEach(item => {
+        item.classList.toggle("active", item.dataset.theme === theme);
+      });
+      syncPipThemeAndState();
+    }
+
+    function startTimerInterval() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds--;
+          updateTimerUI();
+        } else {
+          pauseTimerInterval();
+          remainingSeconds = totalSeconds;
+          updateTimerUI();
+          alert("Focus session complete!");
+        }
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function pauseTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      updateTimerUI();
+    }
 
     function loadVideo(theme, index, autoPlay = true) {
+      currentTheme = theme;
+      applyThemeVisual(theme);
+
       const list = PLAYLISTS[theme];
-      currentIndex = index % list.length;
+      currentIndex = ((index % list.length) + list.length) % list.length;
       const bvid = list[currentIndex];
       const vol = THEME_VOLUMES[theme] ?? 0.8;
 
       if (autoPlay) {
         biliFrame.src = `https://player.bilibili.com/player.html?bvid=${bvid}&page=1&high_quality=1&danmaku=0&autoplay=1&volume=${vol}`;
         isPlaying = true;
-        playPauseBtn.textContent = "⏸ 暂停";
+        startTimerInterval();
       } else {
         biliFrame.src = "";
         isPlaying = false;
-        playPauseBtn.textContent = "▶ 播放";
+        pauseTimerInterval();
+      }
+      syncPlaybackUI();
+    }
+
+    function toggleMusic() {
+      loadVideo(currentTheme, currentIndex, !isPlaying);
+    }
+
+    function updateTimerUI() {
+      const { m, s, text } = formatMS(remainingSeconds);
+      clockMin.textContent = m;
+      clockSec.textContent = s;
+
+      timerIcon.textContent = timerInterval ? "❚❚" : "▶";
+      timerLabel.textContent = timerInterval ? "Pause" : "Start";
+      document.title = timerInterval ? `[${text}] Focus Radio` : "Focus Radio";
+
+      if (pipWindowRef && !pipWindowRef.closed) {
+        const pipTime = pipWindowRef.document.getElementById("pipTime");
+        const pipTimerBtn = pipWindowRef.document.getElementById("pipTimerBtn");
+        if (pipTime) pipTime.textContent = text;
+        if (pipTimerBtn) pipTimerBtn.textContent = timerInterval ? "❚❚" : "▶";
       }
     }
 
-    document.querySelectorAll(".theme-btn").forEach(btn => {
+    document.querySelectorAll(".track-item").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentTheme = btn.dataset.theme;
-        const len = PLAYLISTS[currentTheme].length;
-        const startIndex = isShuffle ? Math.floor(Math.random() * len) : 0;
-        loadVideo(currentTheme, startIndex, true);
+        const theme = btn.dataset.theme;
+        const len = PLAYLISTS[theme].length;
+        const nextIdx = Math.floor(Math.random() * len);
+        loadVideo(theme, nextIdx, true);
       });
     });
 
-    playPauseBtn.addEventListener("click", () => {
-      if (isPlaying) {
-        loadVideo(currentTheme, currentIndex, false);
-      } else {
-        loadVideo(currentTheme, currentIndex, true);
-      }
-    });
-
-    nextBtn.addEventListener("click", () => {
-      const len = PLAYLISTS[currentTheme].length;
-      let nextIndex;
-      if (isShuffle && len > 1) {
-        do {
-          nextIndex = Math.floor(Math.random() * len);
-        } while (nextIndex === currentIndex);
-      } else {
-        nextIndex = (currentIndex + 1) % len;
-      }
-      loadVideo(currentTheme, nextIndex, true);
-    });
-
-    shuffleBtn.addEventListener("click", () => {
-      isShuffle = !isShuffle;
-      shuffleBtn.textContent = isShuffle ? "🔀 随机: 开" : "🔁 顺序: 开";
-      shuffleBtn.classList.toggle("shuffle-on", isShuffle);
-    });
-
-    // --- 专注倒计时逻辑 ---
-    let defaultSeconds = 25 * 60;
-    let remainingSeconds = defaultSeconds;
-    let timerInterval = null;
-    const timerDisplay = document.getElementById("timerDisplay");
-    const timerStartBtn = document.getElementById("timerStartBtn");
-    const timerResetBtn = document.getElementById("timerResetBtn");
-
-    function updateTimerUI() {
-      const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
-      const secs = String(remainingSeconds % 60).padStart(2, "0");
-      const timeStr = `${mins}:${secs}`;
-      timerDisplay.textContent = timeStr;
-      document.title = timerInterval ? `[${timeStr}] Focus Radio` : "Focus Radio";
-    }
-
-    function playEndBeep() {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(528, ctx.currentTime);
-      gain.gain.setValueAtTime(0.2, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.5);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 1.5);
-    }
+    musicPlayBtn.addEventListener("click", toggleMusic);
 
     timerStartBtn.addEventListener("click", () => {
       if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        timerStartBtn.textContent = "继续专注";
-        updateTimerUI();
+        pauseTimerInterval();
       } else {
-        timerStartBtn.textContent = "暂停计时";
-        updateTimerUI();
-        timerInterval = setInterval(() => {
-          if (remainingSeconds > 0) {
-            remainingSeconds--;
-            updateTimerUI();
-          } else {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            timerStartBtn.textContent = "开始专注";
-            updateTimerUI();
-            playEndBeep();
-            alert("专注时间结束！");
-          }
-        }, 1000);
+        startTimerInterval();
       }
     });
 
-    timerResetBtn.addEventListener("click", () => {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      remainingSeconds = defaultSeconds;
-      timerStartBtn.textContent = "开始专注";
+    resetBtn.addEventListener("click", () => {
+      pauseTimerInterval();
+      remainingSeconds = totalSeconds;
       updateTimerUI();
     });
 
-    document.querySelectorAll(".preset-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        defaultSeconds = parseInt(btn.dataset.min, 10) * 60;
-        remainingSeconds = defaultSeconds;
-        timerStartBtn.textContent = "开始专注";
+    document.querySelectorAll(".preset-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".preset-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        pauseTimerInterval();
+        totalSeconds = parseInt(pill.dataset.min, 10) * 60;
+        remainingSeconds = totalSeconds;
         updateTimerUI();
       });
     });
 
-    // --- 仅悬浮倒计时模块（不移动音乐播放器，确保音乐不断流） ---
-    const pipBtn = document.getElementById("pipBtn");
-    const appContainer = document.getElementById("appContainer");
-    const timerSection = document.getElementById("timerSection");
-    const timerPresets = document.getElementById("timerPresets");
+    updateTimerUI();
 
+    // 独立悬浮小窗（随当前音乐主题换色，主页面保持完整）
+    const pipBtn = document.getElementById("pipBtn");
     pipBtn.addEventListener("click", async () => {
       if ("documentPictureInPicture" in window) {
         try {
-          const pipWindow = await documentPictureInPicture.requestWindow({ width: 240, height: 145 });
+          if (pipWindowRef && !pipWindowRef.closed) {
+            pipWindowRef.focus();
+            return;
+          }
+          const pipWindow = await documentPictureInPicture.requestWindow({ width: 205, height: 64 });
+          pipWindowRef = pipWindow;
 
-          // 注入精简小窗样式
-          const style = document.createElement("style");
-          style.textContent = `
-            * { box-sizing: border-box; margin: 0; padding: 0; }
-            body {
-              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-              background: #1c1f24;
-              color: #e6e8eb;
-              display: flex;
-              justify-content: center;
-              align-items: center;
-              height: 100vh;
-              overflow: hidden;
-            }
-            .timer-section { text-align: center; width: 100%; padding: 8px; }
-            .timer-display {
-              font-size: 2.5rem;
-              font-weight: 700;
-              font-variant-numeric: tabular-nums;
-              letter-spacing: 2px;
-              margin-bottom: 10px;
-            }
-            .controls { display: flex; justify-content: center; gap: 8px; }
-            .ctrl-btn {
-              background: #262b33;
-              border: 1px solid #30363d;
-              color: #e6e8eb;
-              padding: 6px 14px;
-              border-radius: 8px;
-              cursor: pointer;
-              font-size: 0.82rem;
-              font-weight: 600;
-            }
-            .ctrl-btn.primary { background: #58a6ff; color: #0d1117; border: none; }
+          pipWindow.document.head.innerHTML = `
+            <style>
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              body {
+                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+                background: ${PIP_BACKGROUNDS[currentTheme] || PIP_BACKGROUNDS.stardew};
+                color: #17181a;
+                height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 10px;
+                gap: 6px;
+                user-select: none;
+                transition: background 0.35s ease;
+              }
+              .time {
+                font-size: 0.98rem;
+                font-weight: 800;
+                font-variant-numeric: tabular-nums;
+              }
+              .btns {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+              }
+              #pipPlay {
+                height: 36px;
+                padding: 0 12px;
+                border-radius: 999px;
+                border: none;
+                background: #17181a;
+                color: #ffffff;
+                font-size: 0.84rem;
+                font-weight: 700;
+                cursor: pointer;
+              }
+              #pipTimerBtn {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                border: 1px solid rgba(23, 24, 26, 0.16);
+                background: rgba(255, 255, 255, 0.88);
+                color: #17181a;
+                font-size: 0.72rem;
+                font-weight: 700;
+                cursor: pointer;
+              }
+            </style>
           `;
-          pipWindow.document.head.appendChild(style);
 
-          // 隐藏预设时间栏，仅把倒计时区移入小窗，音乐播放器留在原窗口继续播放
-          timerPresets.style.display = "none";
-          pipWindow.document.body.appendChild(timerSection);
+          pipWindow.document.body.innerHTML = `
+            <span class="time" id="pipTime">${formatMS(remainingSeconds).text}</span>
+            <div class="btns">
+              <button id="pipPlay" title="Play / Pause Music">${isPlaying ? "❚❚" : "♪"}</button>
+              <button id="pipTimerBtn" title="Pause / Resume Timer">${timerInterval ? "❚❚" : "▶"}</button>
+            </div>
+          `;
 
-          const placeholder = document.createElement("div");
-          placeholder.className = "pip-placeholder";
-          placeholder.textContent = "⏳ 倒计时已悬浮置顶（音乐后台持续播放中）";
-          appContainer.appendChild(placeholder);
+          pipWindow.document.getElementById("pipPlay").addEventListener("click", toggleMusic);
+          pipWindow.document.getElementById("pipTimerBtn").addEventListener("click", () => {
+            if (timerInterval) {
+              pauseTimerInterval();
+            } else {
+              startTimerInterval();
+            }
+          });
 
-          // 关闭小窗时自动把倒计时归还回主页面
           pipWindow.addEventListener("pagehide", () => {
-            placeholder.remove();
-            timerPresets.style.display = "flex";
-            appContainer.appendChild(timerSection);
+            pipWindowRef = null;
           });
           return;
         } catch (err) {
-          console.warn("画中画打开失败:", err);
+          console.warn("PiP failed:", err);
         }
       }
-      alert("当前浏览器不支持置顶小窗，建议使用桌面端 Chrome 或 Edge 打开。");
+      alert("Floating card requires desktop Chrome or Edge.");
     });
   </script>
 </body>
