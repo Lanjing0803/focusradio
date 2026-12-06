@@ -4,30 +4,33 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Focus Radio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cassandra&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-outer: #eef0f2;
       --ink: #17181a;
       --muted: #52555a;
-      --surface-soft: rgba(255, 255, 255, 0.52);
-      --surface-strong: rgba(255, 255, 255, 0.88);
-      --border-soft: rgba(23, 24, 26, 0.12);
+      --surface-soft: rgba(255, 255, 255, 0.54);
+      --surface-strong: rgba(255, 255, 255, 0.9);
+      --border-soft: rgba(23, 24, 26, 0.13);
       --shadow-soft: 0 24px 60px -18px rgba(15, 23, 42, 0.14);
       --theme-grad: radial-gradient(circle at 12% 50%, #9bff00 0%, rgba(155, 255, 0, 0.42) 32%, rgba(214, 248, 134, 0.16) 58%, #f4f5f6 82%),
         linear-gradient(105deg, #a8ff1a 0%, #dff8a2 38%, #f4f5f6 72%);
-      --pip-grad: linear-gradient(120deg, #c9ff56 0%, #f4f5f6 82%);
+      --icon-bg: rgba(226, 252, 152, 0.88);
     }
 
     .stage.theme-light {
       --theme-grad: radial-gradient(circle at 14% 48%, #fff394 0%, rgba(255, 243, 148, 0.55) 36%, rgba(254, 249, 205, 0.25) 62%, #f6f6f4 86%),
         linear-gradient(105deg, #fff5a8 0%, #fef9d2 45%, #f5f5f4 78%);
-      --pip-grad: linear-gradient(120deg, #fff39e 0%, #f6f6f4 84%);
+      --icon-bg: rgba(255, 246, 178, 0.92);
     }
 
     .stage.theme-ost {
       --theme-grad: radial-gradient(circle at 15% 50%, #dfe3e8 0%, rgba(223, 227, 232, 0.55) 45%, #eceef1 85%),
         linear-gradient(105deg, #e2e5e9 0%, #eef0f2 55%, #f3f4f6 100%);
-      --pip-grad: linear-gradient(120deg, #e2e5e9 0%, #f3f4f6 84%);
+      --icon-bg: rgba(226, 230, 235, 0.92);
     }
 
     * {
@@ -53,33 +56,75 @@
     .stage {
       position: relative;
       width: 100%;
-      max-width: 900px;
-      min-height: 510px;
+      max-width: 920px;
+      min-height: 540px;
       border-radius: 32px;
       overflow: hidden;
       background: var(--theme-grad);
       box-shadow: var(--shadow-soft);
       border: 1px solid rgba(255, 255, 255, 0.78);
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.06fr 0.94fr;
       align-items: center;
-      padding: 36px 40px;
-      gap: 28px;
+      padding: 58px 40px 36px;
+      gap: 32px;
       transition: background 0.45s ease;
     }
 
-    /* 左侧主题列表 */
+    .brand-logo {
+      position: absolute;
+      top: 20px;
+      left: 28px;
+      z-index: 6;
+      font-family: "Cassandra", cursive, sans-serif;
+      font-size: 1.65rem;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--ink);
+      background: transparent;
+      border: none;
+      padding: 0;
+      user-select: none;
+    }
+
     .track-zone {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 20px;
+      gap: 16px;
+    }
+
+    .audio-status-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 2px 2px;
+      background: transparent;
+      border: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(23, 24, 26, 0.32);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .status-dot.live {
+      background: #16a34a;
+      box-shadow: 0 0 8px rgba(22, 163, 74, 0.55);
     }
 
     .track-item {
       display: flex;
       align-items: center;
-      gap: 16px;
+      justify-content: space-between;
+      gap: 14px;
       background: var(--surface-soft);
       border: 1px solid var(--border-soft);
       border-radius: 18px;
@@ -90,34 +135,45 @@
       font-family: inherit;
       backdrop-filter: blur(8px);
       transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-      opacity: 0.78;
+      opacity: 0.82;
     }
 
     .track-item:hover {
       opacity: 1;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.76);
       transform: translateX(4px);
     }
 
     .track-item.active {
       opacity: 1;
       background: var(--surface-strong);
-      border-color: rgba(23, 24, 26, 0.22);
+      border-color: rgba(23, 24, 26, 0.24);
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
       transform: translateX(6px);
+    }
+
+    .track-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
     }
 
     .node-icon {
       width: 40px;
       height: 40px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border-soft);
+      border-radius: 100px;
+      background: var(--icon-bg);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.2rem;
       flex-shrink: 0;
+      transition: background 0.35s ease, transform 0.2s ease;
+    }
+
+    .track-item.active .node-icon {
+      transform: scale(1.04);
     }
 
     .track-meta {
@@ -128,17 +184,54 @@
 
     .track-label {
       font-size: 1rem;
-      font-weight: 650;
-      letter-spacing: -0.01em;
+      font-weight: 700;
+      letter-spacing: -0.015em;
     }
 
     .track-sub {
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       font-weight: 500;
       color: var(--muted);
     }
 
-    /* 右侧 Timer 区 */
+    .track-actions {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .track-item.playing .track-actions {
+      display: inline-flex;
+    }
+
+    .track-mini-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(23, 24, 26, 0.16);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .track-mini-btn:hover {
+      background: var(--ink);
+      color: #ffffff;
+      transform: scale(1.05);
+    }
+
+    .track-mini-btn:active {
+      transform: scale(0.95);
+    }
+
     .right-zone {
       display: flex;
       flex-direction: column;
@@ -147,33 +240,61 @@
       gap: 16px;
     }
 
-    .focus-badge {
+    .focus-top-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mode-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border-soft);
-      font-size: 0.76rem;
-      font-weight: 600;
+      padding: 2px 2px;
+      background: transparent;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 700;
       color: var(--ink);
+    }
+
+    .sessions-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 2px;
+      background: transparent;
+      border: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
     }
 
     .stacked-clock {
       display: flex;
       flex-direction: column;
       align-items: center;
-      line-height: 0.92;
-      font-weight: 800;
+      width: 176px;
+      font-weight: 900;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.04em;
+      letter-spacing: -0.045em;
       color: var(--ink);
       user-select: none;
     }
 
     .clock-part {
-      font-size: 3.8rem;
+      font-size: 4.55rem;
+      line-height: 0.92;
+    }
+
+    .clock-divider {
+      width: 100%;
+      height: 1.5px;
+      background: rgba(23, 24, 26, 0.34);
+      margin: 8px 0;
+      border-radius: 999px;
     }
 
     .preset-row {
@@ -185,10 +306,10 @@
       background: var(--surface-soft);
       border: 1px solid var(--border-soft);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 600;
+      font-size: 0.74rem;
+      font-weight: 700;
       color: var(--muted);
       cursor: pointer;
       transition: all 0.15s ease;
@@ -217,8 +338,8 @@
       border: 1px solid var(--border-soft);
       color: var(--ink);
       font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
+      font-size: 0.95rem;
+      font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -243,7 +364,7 @@
       color: #ffffff;
       border: none;
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 700;
       letter-spacing: 0.01em;
       cursor: pointer;
@@ -263,44 +384,89 @@
       transform: scale(0.97);
     }
 
-    .music-bar {
-      margin-top: 4px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-soft);
-      width: 100%;
-      max-width: 220px;
-      display: flex;
-      justify-content: center;
+    .incoming-alert {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 20;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(23, 24, 26, 0.92);
+      color: #ffffff;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: calc(100% - 32px);
     }
 
-    .music-play-btn {
-      width: 100%;
-      height: 40px;
-      border-radius: 999px;
-      background: var(--surface-strong);
-      border: 1px solid rgba(23, 24, 26, 0.16);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 650;
-      cursor: pointer;
-      display: inline-flex;
+    .incoming-alert.show {
+      display: flex;
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .ring-pulse {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(163, 230, 53, 0.22);
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
-      transition: transform 0.15s ease, background 0.15s ease;
+      font-size: 0.85rem;
+      animation: callPulse 1.2s infinite ease-in-out;
+      flex-shrink: 0;
     }
 
-    .music-play-btn:hover {
-      background: #ffffff;
-      transform: translateY(-1px);
+    @keyframes callPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.45); }
+      50% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(163, 230, 53, 0); }
     }
 
-    .music-play-btn.playing {
-      background: var(--ink);
+    .alert-copy {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      font-size: 0.76rem;
+    }
+
+    .alert-copy strong {
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .alert-copy span {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.68rem;
+    }
+
+    .alert-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .alert-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .alert-btn.primary {
+      background: #a3e635;
+      color: #17181a;
+    }
+
+    .alert-btn.ghost {
+      background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      border-color: var(--ink);
     }
 
     .page-footer {
@@ -323,7 +489,7 @@
     @media (max-width: 720px) {
       .stage {
         grid-template-columns: 1fr;
-        padding: 24px 20px;
+        padding: 64px 20px 28px;
       }
 
       .track-item,
@@ -337,46 +503,78 @@
 <body>
 
   <div class="stage" id="stage">
-    <!-- 左侧主题列表 -->
+    <div class="brand-logo" aria-label="ww logo">ww</div>
+
+    <!-- 左侧播放状态与主题列表 -->
     <div class="track-zone" id="trackList">
-      <button class="track-item active" data-theme="stardew">
-        <span class="node-icon" aria-hidden="true">🌻</span>
-        <span class="track-meta">
-          <span class="track-label">01 Stardew Valley</span>
-          <span class="track-sub" id="sub-stardew">Ready · 3 tracks</span>
-        </span>
-      </button>
+      <div class="audio-status-bar">
+        <span class="status-dot" id="audioDot"></span>
+        <span id="audioStatusText">Audio paused</span>
+      </div>
 
-      <button class="track-item" data-theme="light">
-        <span class="node-icon" aria-hidden="true">🎹</span>
-        <span class="track-meta">
-          <span class="track-label">02 Light Music</span>
-          <span class="track-sub" id="sub-light">Ready · 3 tracks</span>
-        </span>
-      </button>
+      <div class="track-item active" data-theme="stardew" role="button" tabindex="0">
+        <div class="track-left">
+          <span class="node-icon" aria-hidden="true">🌻</span>
+          <span class="track-meta">
+            <span class="track-label">01 Stardew Valley</span>
+            <span class="track-sub">Cozy town · 3 tracks</span>
+          </span>
+        </div>
+        <div class="track-actions">
+          <button class="track-mini-btn pause-track-btn" type="button" title="Pause music only">❚❚</button>
+          <button class="track-mini-btn next-track-btn" type="button" title="Next track">→</button>
+        </div>
+      </div>
 
-      <button class="track-item" data-theme="ost">
-        <span class="node-icon" aria-hidden="true">🎬</span>
-        <span class="track-meta">
-          <span class="track-label">03 OST</span>
-          <span class="track-sub" id="sub-ost">Ready · Soft vol</span>
-        </span>
-      </button>
+      <div class="track-item" data-theme="light" role="button" tabindex="0">
+        <div class="track-left">
+          <span class="node-icon" aria-hidden="true">🎹</span>
+          <span class="track-meta">
+            <span class="track-label">02 Light Music</span>
+            <span class="track-sub">Soft keys · 3 tracks</span>
+          </span>
+        </div>
+        <div class="track-actions">
+          <button class="track-mini-btn pause-track-btn" type="button" title="Pause music only">❚❚</button>
+          <button class="track-mini-btn next-track-btn" type="button" title="Next track">→</button>
+        </div>
+      </div>
+
+      <div class="track-item" data-theme="ost" role="button" tabindex="0">
+        <div class="track-left">
+          <span class="node-icon" aria-hidden="true">🎬</span>
+          <span class="track-meta">
+            <span class="track-label">03 OST</span>
+            <span class="track-sub">Cinema score · 3 tracks</span>
+          </span>
+        </div>
+        <div class="track-actions">
+          <button class="track-mini-btn pause-track-btn" type="button" title="Pause music only">❚❚</button>
+          <button class="track-mini-btn next-track-btn" type="button" title="Next track">→</button>
+        </div>
+      </div>
     </div>
 
     <!-- 右侧 Timer 区 -->
     <div class="right-zone">
-      <div class="focus-badge">🧠 <span>Focus</span></div>
+      <div class="focus-top-meta">
+        <div class="mode-badge">🧠 <span id="modeTitle">Pomodoro</span></div>
+        <div class="sessions-badge">
+          ✓ Sessions today: <strong id="sessionsCount">0</strong>
+          <span>· <strong id="focusMinutesCount">0</strong>m</span>
+        </div>
+      </div>
 
       <div class="stacked-clock" aria-live="polite">
         <span class="clock-part" id="clockMin">20</span>
+        <span class="clock-divider" aria-hidden="true"></span>
         <span class="clock-part" id="clockSec">00</span>
       </div>
 
       <div class="preset-row">
-        <button class="preset-pill active" data-min="20">20m</button>
-        <button class="preset-pill" data-min="45">45m</button>
-        <button class="preset-pill" data-min="60">60m</button>
+        <button class="preset-pill active" data-min="20" data-mode="Pomodoro">20m</button>
+        <button class="preset-pill" data-min="45" data-mode="Deep block">45m</button>
+        <button class="preset-pill" data-min="60" data-mode="Extended">60m</button>
       </div>
 
       <div class="timer-dock">
@@ -387,12 +585,17 @@
         </button>
         <button class="side-icon-btn" id="pipBtn" title="Float timer">⧉</button>
       </div>
+    </div>
 
-      <div class="music-bar">
-        <button class="music-play-btn" id="musicPlayBtn">
-          <span>♪</span>
-          <span id="musicLabel">Play</span>
-        </button>
+    <div class="incoming-alert" id="incomingAlert" role="status" aria-live="assertive">
+      <div class="ring-pulse" aria-hidden="true">📞</div>
+      <div class="alert-copy">
+        <strong>Session Complete · Incoming Wrap-up</strong>
+        <span>Gentle chime played · Time to take a breather</span>
+      </div>
+      <div class="alert-actions">
+        <button class="alert-btn primary" id="alertNextBtn">Again</button>
+        <button class="alert-btn ghost" id="alertDismissBtn">Dismiss</button>
       </div>
     </div>
 
@@ -401,13 +604,19 @@
     </div>
   </div>
 
-  <p class="page-footer">2026 © Designed by Wenge Wang</p>
+  <p class="page-footer">2026 © Designed by lanjing</p>
 
   <script>
     const PLAYLISTS = {
       stardew: ["BV1SPy1BpEBp", "BV19G1jBEEve", "BV1K7kyzZErY"],
       light: ["BV1rNHa61EGx", "BV19LYw61ECx", "BV1334i6dEfw"],
       ost: ["BV1xw6ZBBEUt", "BV1N1ai6cE65", "BV1RJgpzPE97"]
+    };
+
+    const THEME_NAMES = {
+      stardew: "Stardew Valley",
+      light: "Light Music",
+      ost: "OST"
     };
 
     const THEME_VOLUMES = {
@@ -425,15 +634,26 @@
     let currentTheme = "stardew";
     let currentIndex = 0;
     let isPlaying = false;
+    let hasPlayedBefore = false;
     let pipWindowRef = null;
 
     let totalSeconds = 20 * 60;
     let remainingSeconds = totalSeconds;
     let timerInterval = null;
 
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const sessionsKey = `focusSessions_${dateStamp}`;
+    const minutesKey = `focusMinutes_${dateStamp}`;
+
+    let sessionsToday = parseInt(localStorage.getItem(sessionsKey) || "0", 10) || 0;
+    let focusMinutesToday = parseInt(localStorage.getItem(minutesKey) || "0", 10) || 0;
+
     const stage = document.getElementById("stage");
-    const musicPlayBtn = document.getElementById("musicPlayBtn");
-    const musicLabel = document.getElementById("musicLabel");
+    const audioDot = document.getElementById("audioDot");
+    const audioStatusText = document.getElementById("audioStatusText");
+    const sessionsCountEl = document.getElementById("sessionsCount");
+    const focusMinutesCountEl = document.getElementById("focusMinutesCount");
+    const modeTitleEl = document.getElementById("modeTitle");
     const timerStartBtn = document.getElementById("timerStartBtn");
     const timerIcon = document.getElementById("timerIcon");
     const timerLabel = document.getElementById("timerLabel");
@@ -441,6 +661,16 @@
     const biliFrame = document.getElementById("biliFrame");
     const clockMin = document.getElementById("clockMin");
     const clockSec = document.getElementById("clockSec");
+    const incomingAlert = document.getElementById("incomingAlert");
+    const alertNextBtn = document.getElementById("alertNextBtn");
+    const alertDismissBtn = document.getElementById("alertDismissBtn");
+
+    function renderStats() {
+      sessionsCountEl.textContent = String(sessionsToday);
+      focusMinutesCountEl.textContent = String(focusMinutesToday);
+    }
+
+    renderStats();
 
     function formatMS(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -448,32 +678,69 @@
       return { m, s, text: `${m}:${s}` };
     }
 
-    function updateTrackSubtitles() {
-      ["stardew", "light", "ost"].forEach(theme => {
-        const el = document.getElementById(`sub-${theme}`);
-        if (!el) return;
-        const count = PLAYLISTS[theme].length;
-        const volTag = theme === "ost" ? "Soft vol" : `${count} tracks`;
-        if (theme === currentTheme && isPlaying) {
-          el.textContent = `Playing #${currentIndex + 1} · ${volTag}`;
-        } else {
-          el.textContent = `Ready · ${volTag}`;
-        }
-      });
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        if (ctx.state === "suspended") ctx.resume();
+        const notes = [587.33, 783.99];
+        notes.forEach((freq, i) => {
+          const startAt = ctx.currentTime + i * 0.24;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startAt);
+          gain.gain.setValueAtTime(0.0001, startAt);
+          gain.gain.exponentialRampToValueAtTime(0.06, startAt + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.75);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + 0.8);
+        });
+      } catch (e) {}
+    }
+
+    function showIncomingFeedback() {
+      playGentleChime();
+      incomingAlert.classList.add("show");
+    }
+
+    function hideIncomingFeedback() {
+      incomingAlert.classList.remove("show");
+    }
+
+    function updateAudioStatus() {
+      audioDot.classList.toggle("live", isPlaying);
+      if (isPlaying) {
+        audioStatusText.textContent = `Now playing · ${THEME_NAMES[currentTheme]} #${currentIndex + 1}`;
+      } else {
+        audioStatusText.textContent = "Audio paused";
+      }
     }
 
     function syncPipThemeAndState() {
       if (!pipWindowRef || pipWindowRef.closed) return;
-      const pipBody = pipWindowRef.document.body;
-      const pipPlay = pipWindowRef.document.getElementById("pipPlay");
-      if (pipBody) pipBody.style.background = PIP_BACKGROUNDS[currentTheme] || PIP_BACKGROUNDS.stardew;
-      if (pipPlay) pipPlay.textContent = isPlaying ? "❚❚" : "♪";
+      try {
+        const pipBody = pipWindowRef.document.body;
+        const pipPlay = pipWindowRef.document.getElementById("pipPlay");
+        if (pipBody) pipBody.style.background = PIP_BACKGROUNDS[currentTheme] || PIP_BACKGROUNDS.stardew;
+        if (pipPlay) pipPlay.textContent = isPlaying ? "❚❚" : "♪";
+      } catch (e) {}
+    }
+
+    function syncTrackCards() {
+      document.querySelectorAll(".track-item").forEach(item => {
+        const isCurrent = item.dataset.theme === currentTheme;
+        item.classList.toggle("active", isCurrent);
+        item.classList.toggle("playing", isCurrent && isPlaying);
+      });
     }
 
     function syncPlaybackUI() {
-      musicLabel.textContent = isPlaying ? "Pause" : "Play";
-      musicPlayBtn.classList.toggle("playing", isPlaying);
-      updateTrackSubtitles();
+      syncTrackCards();
+      updateAudioStatus();
       syncPipThemeAndState();
     }
 
@@ -481,24 +748,63 @@
       stage.classList.remove("theme-light", "theme-ost");
       if (theme === "light") stage.classList.add("theme-light");
       if (theme === "ost") stage.classList.add("theme-ost");
-
-      document.querySelectorAll(".track-item").forEach(item => {
-        item.classList.toggle("active", item.dataset.theme === theme);
-      });
       syncPipThemeAndState();
+    }
+
+    function playTrackAndStartTimer(theme, index) {
+      currentTheme = theme;
+      applyThemeVisual(theme);
+
+      const list = PLAYLISTS[theme];
+      currentIndex = ((index % list.length) + list.length) % list.length;
+      const bvid = list[currentIndex];
+      const vol = THEME_VOLUMES[theme] ?? 0.8;
+
+      biliFrame.src = "about:blank";
+      setTimeout(() => {
+        biliFrame.src = `https://player.bilibili.com/player.html?bvid=${bvid}&page=1&high_quality=1&danmaku=0&autoplay=1&volume=${vol}`;
+      }, 30);
+
+      isPlaying = true;
+      hasPlayedBefore = true;
+      startTimerInterval();
+      syncPlaybackUI();
+    }
+
+    function pauseMusicOnly() {
+      biliFrame.src = "about:blank";
+      isPlaying = false;
+      syncPlaybackUI();
+    }
+
+    function toggleMusicFromPip() {
+      window.focus();
+      if (isPlaying) {
+        pauseMusicOnly();
+      } else {
+        const startIdx = hasPlayedBefore ? currentIndex : 0;
+        playTrackAndStartTimer(currentTheme, startIdx);
+      }
     }
 
     function startTimerInterval() {
       if (timerInterval) return;
+      hideIncomingFeedback();
       timerInterval = setInterval(() => {
         if (remainingSeconds > 0) {
           remainingSeconds--;
           updateTimerUI();
         } else {
           pauseTimerInterval();
+          const completedMins = Math.round(totalSeconds / 60);
+          sessionsToday += 1;
+          focusMinutesToday += completedMins;
+          localStorage.setItem(sessionsKey, String(sessionsToday));
+          localStorage.setItem(minutesKey, String(focusMinutesToday));
+          renderStats();
           remainingSeconds = totalSeconds;
           updateTimerUI();
-          alert("Focus session complete!");
+          showIncomingFeedback();
         }
       }, 1000);
       updateTimerUI();
@@ -512,31 +818,6 @@
       updateTimerUI();
     }
 
-    function loadVideo(theme, index, autoPlay = true) {
-      currentTheme = theme;
-      applyThemeVisual(theme);
-
-      const list = PLAYLISTS[theme];
-      currentIndex = ((index % list.length) + list.length) % list.length;
-      const bvid = list[currentIndex];
-      const vol = THEME_VOLUMES[theme] ?? 0.8;
-
-      if (autoPlay) {
-        biliFrame.src = `https://player.bilibili.com/player.html?bvid=${bvid}&page=1&high_quality=1&danmaku=0&autoplay=1&volume=${vol}`;
-        isPlaying = true;
-        startTimerInterval();
-      } else {
-        biliFrame.src = "";
-        isPlaying = false;
-        pauseTimerInterval();
-      }
-      syncPlaybackUI();
-    }
-
-    function toggleMusic() {
-      loadVideo(currentTheme, currentIndex, !isPlaying);
-    }
-
     function updateTimerUI() {
       const { m, s, text } = formatMS(remainingSeconds);
       clockMin.textContent = m;
@@ -547,23 +828,49 @@
       document.title = timerInterval ? `[${text}] Focus Radio` : "Focus Radio";
 
       if (pipWindowRef && !pipWindowRef.closed) {
-        const pipTime = pipWindowRef.document.getElementById("pipTime");
-        const pipTimerBtn = pipWindowRef.document.getElementById("pipTimerBtn");
-        if (pipTime) pipTime.textContent = text;
-        if (pipTimerBtn) pipTimerBtn.textContent = timerInterval ? "❚❚" : "▶";
+        try {
+          const pipTime = pipWindowRef.document.getElementById("pipTime");
+          const pipTimerBtn = pipWindowRef.document.getElementById("pipTimerBtn");
+          if (pipTime) pipTime.textContent = text;
+          if (pipTimerBtn) pipTimerBtn.textContent = timerInterval ? "❚❚" : "▶";
+        } catch (e) {}
       }
     }
 
-    document.querySelectorAll(".track-item").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const theme = btn.dataset.theme;
-        const len = PLAYLISTS[theme].length;
-        const nextIdx = Math.floor(Math.random() * len);
-        loadVideo(theme, nextIdx, true);
-      });
-    });
+    document.querySelectorAll(".track-item").forEach(card => {
+      const theme = card.dataset.theme;
+      const pauseBtn = card.querySelector(".pause-track-btn");
+      const nextBtn = card.querySelector(".next-track-btn");
 
-    musicPlayBtn.addEventListener("click", toggleMusic);
+      card.addEventListener("click", () => {
+        const nextIdx = theme === currentTheme && hasPlayedBefore ? currentIndex : 0;
+        playTrackAndStartTimer(theme, nextIdx);
+      });
+
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          const nextIdx = theme === currentTheme && hasPlayedBefore ? currentIndex : 0;
+          playTrackAndStartTimer(theme, nextIdx);
+        }
+      });
+
+      if (pauseBtn) {
+        pauseBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          pauseMusicOnly();
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const len = PLAYLISTS[theme].length;
+          const baseIdx = theme === currentTheme ? currentIndex : 0;
+          playTrackAndStartTimer(theme, (baseIdx + 1) % len);
+        });
+      }
+    });
 
     timerStartBtn.addEventListener("click", () => {
       if (timerInterval) {
@@ -574,6 +881,7 @@
     });
 
     resetBtn.addEventListener("click", () => {
+      hideIncomingFeedback();
       pauseTimerInterval();
       remainingSeconds = totalSeconds;
       updateTimerUI();
@@ -583,11 +891,22 @@
       pill.addEventListener("click", () => {
         document.querySelectorAll(".preset-pill").forEach(p => p.classList.remove("active"));
         pill.classList.add("active");
+        if (pill.dataset.mode) {
+          modeTitleEl.textContent = pill.dataset.mode;
+        }
+        hideIncomingFeedback();
         pauseTimerInterval();
         totalSeconds = parseInt(pill.dataset.min, 10) * 60;
         remainingSeconds = totalSeconds;
         updateTimerUI();
       });
+    });
+
+    alertDismissBtn.addEventListener("click", hideIncomingFeedback);
+    alertNextBtn.addEventListener("click", () => {
+      hideIncomingFeedback();
+      remainingSeconds = totalSeconds;
+      startTimerInterval();
     });
 
     updateTimerUI();
@@ -657,13 +976,23 @@
           pipWindow.document.body.innerHTML = `
             <span class="time" id="pipTime">${formatMS(remainingSeconds).text}</span>
             <div class="btns">
-              <button id="pipPlay" title="Play / Pause Music">${isPlaying ? "❚❚" : "♪"}</button>
-              <button id="pipTimerBtn" title="Pause / Resume Timer">${timerInterval ? "❚❚" : "▶"}</button>
+              <button id="pipPlay" type="button" title="Play / Pause Current Track">${isPlaying ? "❚❚" : "♪"}</button>
+              <button id="pipTimerBtn" type="button" title="Pause / Resume Timer">${timerInterval ? "❚❚" : "▶"}</button>
             </div>
           `;
 
-          pipWindow.document.getElementById("pipPlay").addEventListener("click", toggleMusic);
-          pipWindow.document.getElementById("pipTimerBtn").addEventListener("click", () => {
+          const pipPlayEl = pipWindow.document.getElementById("pipPlay");
+          const pipTimerEl = pipWindow.document.getElementById("pipTimerBtn");
+
+          pipPlayEl.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            toggleMusicFromPip();
+          });
+
+          pipTimerEl.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
             if (timerInterval) {
               pauseTimerInterval();
             } else {
