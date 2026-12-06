@@ -42,9 +42,11 @@
       color: var(--ink);
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      gap: 14px;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -66,7 +68,7 @@
       transition: background 0.45s ease;
     }
 
-    /* 左侧主题列表（无虚线弧线） */
+    /* 左侧主题列表 */
     .track-zone {
       display: flex;
       flex-direction: column;
@@ -158,13 +160,12 @@
       color: var(--ink);
     }
 
-    /* 参考截图中的上下双行紧凑大数字排版 */
     .stacked-clock {
       display: flex;
       flex-direction: column;
       align-items: center;
       line-height: 0.92;
-      font-weight: 900;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.04em;
       color: var(--ink);
@@ -172,7 +173,7 @@
     }
 
     .clock-part {
-      font-size: 5rem;
+      font-size: 3.8rem;
     }
 
     .preset-row {
@@ -200,7 +201,6 @@
       border-color: var(--ink);
     }
 
-    /* 参考截图三键布局：左 Reset 图标 | 中 Start/Pause 图标 | 右 Float 图标 */
     .timer-dock {
       display: flex;
       align-items: center;
@@ -263,7 +263,6 @@
       transform: scale(0.97);
     }
 
-    /* 独立放在 Timer 下方的音乐 Play 按钮 */
     .music-bar {
       margin-top: 4px;
       padding-top: 12px;
@@ -302,6 +301,14 @@
       background: var(--ink);
       color: #ffffff;
       border-color: var(--ink);
+    }
+
+    .page-footer {
+      width: 100%;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.01em;
     }
 
     .bili-hidden-box {
@@ -372,7 +379,6 @@
         <button class="preset-pill" data-min="60">60m</button>
       </div>
 
-      <!-- 左 Reset 图标 | 中 Start 图标键 | 右 Float 图标 -->
       <div class="timer-dock">
         <button class="side-icon-btn" id="resetBtn" title="Reset timer">↺</button>
         <button class="start-pill-btn" id="timerStartBtn">
@@ -382,7 +388,6 @@
         <button class="side-icon-btn" id="pipBtn" title="Float timer">⧉</button>
       </div>
 
-      <!-- 独立放在 Timer 下方的音乐播放按钮 -->
       <div class="music-bar">
         <button class="music-play-btn" id="musicPlayBtn">
           <span>♪</span>
@@ -391,11 +396,12 @@
       </div>
     </div>
 
-    <!-- 后台隐身 Bilibili 播放器（始终留存主页面，切换悬浮窗不打断） -->
     <div class="bili-hidden-box">
       <iframe id="biliFrame" src="" scrolling="no" frameborder="0" allow="autoplay; fullscreen"></iframe>
     </div>
   </div>
+
+  <p class="page-footer">2026 © Designed by Wenge Wang</p>
 
   <script>
     const PLAYLISTS = {
@@ -586,7 +592,6 @@
 
     updateTimerUI();
 
-    // 独立悬浮小窗（随当前音乐主题换色，主页面保持完整）
     const pipBtn = document.getElementById("pipBtn");
     pipBtn.addEventListener("click", async () => {
       if ("documentPictureInPicture" in window) {
