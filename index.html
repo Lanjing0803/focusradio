@@ -4,25 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Focus Radio</title>
+    <link rel="icon" type="image/png" href='https://img.icons8.com/external-others-inmotus-design/67/external-W-kid-alphabet-others-inmotus-design-2.png'>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cassandra&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cassandra&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-outer: #eef0f2;
-      --ink: #17181a;
-      --muted: #52555a;
-      --surface-soft: rgba(255, 255, 255, 0.54);
-      --surface-strong: rgba(255, 255, 255, 0.9);
-      --border-soft: rgba(23, 24, 26, 0.13);
-      --shadow-soft: 0 24px 60px -18px rgba(15, 23, 42, 0.14);
-      --theme-grad: radial-gradient(circle at 12% 50%, #9bff00 0%, rgba(155, 255, 0, 0.42) 32%, rgba(214, 248, 134, 0.16) 58%, #f4f5f6 82%),
-        linear-gradient(105deg, #a8ff1a 0%, #dff8a2 38%, #f4f5f6 72%);
-      --icon-bg: rgba(226, 252, 152, 0.88);
+      --clock-ink: #471515;
+      --ink-strong: #17181a;
+      --muted: #6b6e75;
+      --surface-card: rgba(255, 255, 255, 0.88);
+      --border-card: rgba(23, 24, 26, 0.16);
+      --shadow-stage: 0 24px 60px -18px rgba(15, 23, 42, 0.12);
+      --circle-shadow: 0 8px 18px rgba(133, 0, 32, 0.14);
+      --theme-grad: radial-gradient(circle at 14% 52%, #9bff00 0%, rgba(155, 255, 0, 0.56) 34%, rgba(226, 252, 168, 0.25) 60%, #f5f5f7 86%),
+        linear-gradient(100deg, #9eff08 0%, #c8ff6b 34%, #eef0f3 66%, #f6f6f8 100%);
+      --icon-bg: #d9f99d;
+      --next-btn-bg: #fde2e4;
+      --next-btn-ink: #471515;
     }
 
     .stage.theme-light {
-      --theme-grad: radial-gradient(circle at 14% 48%, #fff394 0%, rgba(255, 243, 148, 0.55) 36%, rgba(254, 249, 205, 0.25) 62%, #f6f6f4 86%),
+      --theme-grad: radial-gradient(circle at 14% 48%, #fff394 0%, rgba(255, 243, 148, 0.52) 36%, rgba(254, 249, 205, 0.25) 62%, #f6f6f4 86%),
         linear-gradient(105deg, #fff5a8 0%, #fef9d2 45%, #f5f5f4 78%);
       --icon-bg: rgba(255, 246, 178, 0.92);
     }
@@ -40,9 +45,9 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      font-family: "SF Pro Display", "SF Pro Text", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-outer);
-      color: var(--ink);
+      color: var(--ink-strong);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -57,36 +62,39 @@
       position: relative;
       width: 100%;
       max-width: 920px;
-      min-height: 540px;
-      border-radius: 32px;
+      min-height: 520px;
+      border-radius: 28px;
       overflow: hidden;
       background: var(--theme-grad);
-      box-shadow: var(--shadow-soft);
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: var(--shadow-stage);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       display: grid;
-      grid-template-columns: 1.06fr 0.94fr;
+      grid-template-columns: 1.24fr 0.76fr;
       align-items: center;
-      padding: 58px 40px 36px;
-      gap: 32px;
+      padding: 46px 52px 42px 48px;
+      gap: 36px;
       transition: background 0.45s ease;
     }
+.brand-logo {
+  position: absolute;
+  top: 16px;
+  left: 24px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  user-select: none;
+}
 
-    .brand-logo {
-      position: absolute;
-      top: 20px;
-      left: 28px;
-      z-index: 6;
-      font-family: "Cassandra", cursive, sans-serif;
-      font-size: 1.65rem;
-      font-weight: 400;
-      line-height: 1;
-      color: var(--ink);
-      background: transparent;
-      border: none;
-      padding: 0;
-      user-select: none;
-    }
+.brand-logo img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+}
 
+    /* 左侧列表区 */
     .track-zone {
       display: flex;
       flex-direction: column;
@@ -97,83 +105,81 @@
     .audio-status-bar {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       align-self: flex-start;
-      padding: 2px 2px;
+      padding: 0 2px;
       background: transparent;
       border: none;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--muted);
     }
 
     .status-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: rgba(23, 24, 26, 0.32);
-      transition: background 0.25s ease, box-shadow 0.25s ease;
+      background: #16a34a;
+      opacity: 0.45;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
     .status-dot.live {
-      background: #16a34a;
-      box-shadow: 0 0 8px rgba(22, 163, 74, 0.55);
+      opacity: 1;
+      transform: scale(1.15);
     }
 
+    /* 未选中的音乐列表整体（含文字与 icon）透明度为 0.65 */
     .track-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 13px 16px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-card);
+      border-radius: 22px;
+      padding: 15px 18px;
       text-align: left;
       cursor: pointer;
-      color: var(--ink);
+      color: var(--ink-strong);
       font-family: inherit;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      opacity: 0.65;
       transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-      opacity: 0.82;
     }
 
     .track-item:hover {
-      opacity: 1;
-      background: rgba(255, 255, 255, 0.76);
-      transform: translateX(4px);
+      opacity: 0.85;
+      background: rgba(255, 255, 255, 0.92);
+      transform: translateX(3px);
     }
 
-    .track-item.active {
+    .track-item.selected,
+    .track-item.controls-visible {
       opacity: 1;
-      background: var(--surface-strong);
-      border-color: rgba(23, 24, 26, 0.24);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
-      transform: translateX(6px);
+      background: var(--surface-card);
+      border-color: rgba(23, 24, 26, 0.26);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
     }
 
     .track-left {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 16px;
       min-width: 0;
     }
 
     .node-icon {
-      width: 40px;
-      height: 40px;
+      width: 46px;
+      height: 46px;
       border-radius: 100px;
       background: var(--icon-bg);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
+      font-size: 1.35rem;
       flex-shrink: 0;
       transition: background 0.35s ease, transform 0.2s ease;
-    }
-
-    .track-item.active .node-icon {
-      transform: scale(1.04);
     }
 
     .track-meta {
@@ -183,55 +189,72 @@
     }
 
     .track-label {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-strong);
     }
 
     .track-sub {
-      font-size: 0.73rem;
-      font-weight: 500;
+      font-size: 0.78rem;
+      font-weight: 400;
       color: var(--muted);
     }
 
+    /* 播放/暂停键与双三角向右键：开始播放后出现，暂停时保留，切到别的歌单才消失 */
     .track-actions {
       display: none;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .track-item.playing .track-actions {
+    .track-item.controls-visible .track-actions {
       display: inline-flex;
     }
 
-    .track-mini-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      border: 1px solid rgba(23, 24, 26, 0.16);
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--ink);
+    .toggle-play-btn {
+      width: 44px;
+      height: 34px;
+      border-radius: 11px;
+      border: none;
+      background: #141517;
+      color: #ffffff;
       font-family: inherit;
       font-size: 0.78rem;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
+      transition: transform 0.14s ease, opacity 0.14s ease;
     }
 
-    .track-mini-btn:hover {
-      background: var(--ink);
-      color: #ffffff;
-      transform: scale(1.05);
+    .toggle-play-btn:hover {
+      opacity: 0.9;
+      transform: scale(1.04);
     }
 
-    .track-mini-btn:active {
-      transform: scale(0.95);
+    .next-track-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: none;
+      background: var(--next-btn-bg);
+      color: var(--next-btn-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, filter 0.14s ease;
     }
 
+    .next-track-btn:hover {
+      filter: brightness(0.97);
+      transform: scale(1.04);
+    }
+
+    /* 右侧时钟与控制区 */
     .right-zone {
       display: flex;
       flex-direction: column;
@@ -244,149 +267,149 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
       justify-content: center;
+      white-space: nowrap;
     }
 
     .mode-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 2px 2px;
-      background: transparent;
-      border: none;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--ink);
+      gap: 5px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--clock-ink);
     }
 
     .sessions-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 2px 2px;
-      background: transparent;
-      border: none;
-      font-size: 0.78rem;
-      font-weight: 600;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 400;
       color: var(--muted);
+    }
+
+    .sessions-badge strong {
+      font-weight: 500;
     }
 
     .stacked-clock {
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 176px;
+      width: 162px;
+      font-family: "SF Pro Display", "SF Pro Text", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.045em;
-      color: var(--ink);
+      letter-spacing: -0.06em;
+      color: var(--clock-ink);
       user-select: none;
     }
 
     .clock-part {
-      font-size: 4.55rem;
+      font-size: 4.85rem;
       line-height: 0.92;
     }
 
     .clock-divider {
       width: 100%;
       height: 1.5px;
-      background: rgba(23, 24, 26, 0.34);
-      margin: 8px 0;
-      border-radius: 999px;
+      background: rgba(71, 21, 21, 0.36);
+      margin: 10px 0;
     }
 
     .preset-row {
       display: flex;
-      gap: 6px;
+      gap: 8px;
     }
 
     .preset-pill {
-      background: var(--surface-soft);
-      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(23, 24, 26, 0.14);
       border-radius: 999px;
-      padding: 4px 11px;
+      padding: 5px 12px;
       font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #17181a;
       cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
       transition: all 0.15s ease;
     }
 
-    .preset-pill:hover,
+    .preset-pill:hover {
+      background: #ffffff;
+    }
+
     .preset-pill.active {
-      background: var(--ink);
+      background: #17181a;
       color: #ffffff;
-      border-color: var(--ink);
+      border-color: #17181a;
     }
 
     .timer-dock {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 14px;
       margin-top: 2px;
     }
 
-    .side-icon-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border-soft);
-      color: var(--ink);
+    .side-circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(23, 24, 26, 0.1);
+      color: #17181a;
       font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .side-icon-btn:hover {
-      background: var(--surface-strong);
-      transform: translateY(-1px);
-    }
-
-    .side-icon-btn:active {
-      transform: scale(0.96);
-    }
-
-    .start-pill-btn {
-      height: 46px;
-      padding: 0 22px;
-      border-radius: 16px;
-      background: var(--ink);
-      color: #ffffff;
-      border: none;
-      font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      letter-spacing: 0.01em;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      box-shadow: 0 10px 22px rgba(23, 24, 26, 0.16);
+      justify-content: center;
+      box-shadow: var(--circle-shadow);
       transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .start-pill-btn:hover {
-      background: #2b2e33;
+    .side-circle-btn:hover {
+      background: #ffffff;
       transform: translateY(-1px);
     }
 
-    .start-pill-btn:active {
-      transform: scale(0.97);
+    .main-circle-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(23, 24, 26, 0.08);
+      color: #17181a;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--circle-shadow);
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
+    .main-circle-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .main-circle-btn:active,
+    .side-circle-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 倒计时结束“来电”反馈横幅 */
     .incoming-alert {
       position: absolute;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
       transform: translate(-50%, 16px);
       z-index: 20;
@@ -486,14 +509,13 @@
       pointer-events: none;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 760px) {
       .stage {
         grid-template-columns: 1fr;
-        padding: 64px 20px 28px;
+        padding: 52px 22px 32px;
       }
 
       .track-item,
-      .track-item.active,
       .track-item:hover {
         transform: none;
       }
@@ -503,26 +525,34 @@
 <body>
 
   <div class="stage" id="stage">
-    <div class="brand-logo" aria-label="ww logo">ww</div>
-
-    <!-- 左侧播放状态与主题列表 -->
+<a class="brand-logo" href="#" aria-label="W logo">
+  <img
+    src="https://img.icons8.com/external-others-inmotus-design/67/external-W-kid-alphabet-others-inmotus-design-2.png"
+    alt="W"
+  />
+</a>
+    <!-- 左侧状态与主题列表 -->
     <div class="track-zone" id="trackList">
       <div class="audio-status-bar">
         <span class="status-dot" id="audioDot"></span>
         <span id="audioStatusText">Audio paused</span>
       </div>
 
-      <div class="track-item active" data-theme="stardew" role="button" tabindex="0">
+      <div class="track-item selected" data-theme="stardew" role="button" tabindex="0">
         <div class="track-left">
           <span class="node-icon" aria-hidden="true">🌻</span>
           <span class="track-meta">
             <span class="track-label">01 Stardew Valley</span>
-            <span class="track-sub">Cozy town · 3 tracks</span>
+            <span class="track-sub">cozy town · 3 tracks</span>
           </span>
         </div>
         <div class="track-actions">
-          <button class="track-mini-btn pause-track-btn" type="button" title="Pause music only">❚❚</button>
-          <button class="track-mini-btn next-track-btn" type="button" title="Next track">→</button>
+          <button class="toggle-play-btn" type="button" title="Play / Pause music">❚❚</button>
+          <button class="next-track-btn" type="button" title="Next track">
+            <svg width="13" height="12" viewBox="0 0 13 12" fill="currentColor" aria-hidden="true">
+              <path d="M1 1.5L6.2 6L1 10.5V1.5ZM6.8 1.5L12 6L6.8 10.5V1.5Z" />
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -531,12 +561,16 @@
           <span class="node-icon" aria-hidden="true">🎹</span>
           <span class="track-meta">
             <span class="track-label">02 Light Music</span>
-            <span class="track-sub">Soft keys · 3 tracks</span>
+            <span class="track-sub">soft keys · 3 tracks</span>
           </span>
         </div>
         <div class="track-actions">
-          <button class="track-mini-btn pause-track-btn" type="button" title="Pause music only">❚❚</button>
-          <button class="track-mini-btn next-track-btn" type="button" title="Next track">→</button>
+          <button class="toggle-play-btn" type="button" title="Play / Pause music">❚❚</button>
+          <button class="next-track-btn" type="button" title="Next track">
+            <svg width="13" height="12" viewBox="0 0 13 12" fill="currentColor" aria-hidden="true">
+              <path d="M1 1.5L6.2 6L1 10.5V1.5ZM6.8 1.5L12 6L6.8 10.5V1.5Z" />
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -549,41 +583,44 @@
           </span>
         </div>
         <div class="track-actions">
-          <button class="track-mini-btn pause-track-btn" type="button" title="Pause music only">❚❚</button>
-          <button class="track-mini-btn next-track-btn" type="button" title="Next track">→</button>
+          <button class="toggle-play-btn" type="button" title="Play / Pause music">❚❚</button>
+          <button class="next-track-btn" type="button" title="Next track">
+            <svg width="13" height="12" viewBox="0 0 13 12" fill="currentColor" aria-hidden="true">
+              <path d="M1 1.5L6.2 6L1 10.5V1.5ZM6.8 1.5L12 6L6.8 10.5V1.5Z" />
+            </svg>
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- 右侧 Timer 区 -->
+    <!-- 右侧时钟与控制区 -->
     <div class="right-zone">
       <div class="focus-top-meta">
-        <div class="mode-badge">🧠 <span id="modeTitle">Pomodoro</span></div>
+        <div class="mode-badge">🧠 <span id="modeTitle">Focus</span></div>
         <div class="sessions-badge">
-          ✓ Sessions today: <strong id="sessionsCount">0</strong>
-          <span>· <strong id="focusMinutesCount">0</strong>m</span>
+          Sessions today: <strong id="sessionsCount">0</strong>
+          <span><strong id="focusMinutesCount">0</strong> min</span>
         </div>
       </div>
 
       <div class="stacked-clock" aria-live="polite">
-        <span class="clock-part" id="clockMin">20</span>
+        <span class="clock-part" id="clockMin">25</span>
         <span class="clock-divider" aria-hidden="true"></span>
         <span class="clock-part" id="clockSec">00</span>
       </div>
 
       <div class="preset-row">
-        <button class="preset-pill active" data-min="20" data-mode="Pomodoro">20m</button>
+        <button class="preset-pill active" data-min="25" data-mode="Focus">20m</button>
         <button class="preset-pill" data-min="45" data-mode="Deep block">45m</button>
         <button class="preset-pill" data-min="60" data-mode="Extended">60m</button>
       </div>
 
       <div class="timer-dock">
-        <button class="side-icon-btn" id="resetBtn" title="Reset timer">↺</button>
-        <button class="start-pill-btn" id="timerStartBtn">
+        <button class="side-circle-btn" id="resetBtn" type="button" title="Reset timer">↺</button>
+        <button class="main-circle-btn" id="timerStartBtn" type="button" title="Start / Pause timer">
           <span id="timerIcon">▶</span>
-          <span id="timerLabel">Start</span>
         </button>
-        <button class="side-icon-btn" id="pipBtn" title="Float timer">⧉</button>
+        <button class="side-circle-btn" id="pipBtn" type="button" title="Float timer">⧉</button>
       </div>
     </div>
 
@@ -626,18 +663,19 @@
     };
 
     const PIP_BACKGROUNDS = {
-      stardew: "linear-gradient(120deg, #c9ff56 0%, #f4f5f6 82%)",
-      light: "linear-gradient(120deg, #fff39e 0%, #f6f6f4 84%)",
-      ost: "linear-gradient(120deg, #e2e5e9 0%, #f3f4f6 84%)"
+      stardew: "linear-gradient(120deg, #c9ff56 0%, #ffffff 86%)",
+      light: "linear-gradient(120deg, #fff39e 0%, #ffffff 86%)",
+      ost: "linear-gradient(120deg, #e2e5e9 0%, #ffffff 86%)"
     };
 
     let currentTheme = "stardew";
+    let activeControlsTheme = null;
     let currentIndex = 0;
     let isPlaying = false;
     let hasPlayedBefore = false;
     let pipWindowRef = null;
 
-    let totalSeconds = 20 * 60;
+    let totalSeconds = 25 * 60;
     let remainingSeconds = totalSeconds;
     let timerInterval = null;
 
@@ -656,7 +694,6 @@
     const modeTitleEl = document.getElementById("modeTitle");
     const timerStartBtn = document.getElementById("timerStartBtn");
     const timerIcon = document.getElementById("timerIcon");
-    const timerLabel = document.getElementById("timerLabel");
     const resetBtn = document.getElementById("resetBtn");
     const biliFrame = document.getElementById("biliFrame");
     const clockMin = document.getElementById("clockMin");
@@ -732,9 +769,17 @@
 
     function syncTrackCards() {
       document.querySelectorAll(".track-item").forEach(item => {
-        const isCurrent = item.dataset.theme === currentTheme;
-        item.classList.toggle("active", isCurrent);
-        item.classList.toggle("playing", isCurrent && isPlaying);
+        const theme = item.dataset.theme;
+        const isSelected = theme === currentTheme;
+        const showControls = theme === activeControlsTheme;
+        item.classList.toggle("selected", isSelected);
+        item.classList.toggle("controls-visible", showControls);
+
+        const toggleBtn = item.querySelector(".toggle-play-btn");
+        if (toggleBtn && showControls) {
+          toggleBtn.textContent = isPlaying ? "❚❚" : "▶";
+          toggleBtn.title = isPlaying ? "Pause music" : "Resume music";
+        }
       });
     }
 
@@ -753,6 +798,7 @@
 
     function playTrackAndStartTimer(theme, index) {
       currentTheme = theme;
+      activeControlsTheme = theme;
       applyThemeVisual(theme);
 
       const list = PLAYLISTS[theme];
@@ -824,7 +870,6 @@
       clockSec.textContent = s;
 
       timerIcon.textContent = timerInterval ? "❚❚" : "▶";
-      timerLabel.textContent = timerInterval ? "Pause" : "Start";
       document.title = timerInterval ? `[${text}] Focus Radio` : "Focus Radio";
 
       if (pipWindowRef && !pipWindowRef.closed) {
@@ -839,7 +884,7 @@
 
     document.querySelectorAll(".track-item").forEach(card => {
       const theme = card.dataset.theme;
-      const pauseBtn = card.querySelector(".pause-track-btn");
+      const toggleBtn = card.querySelector(".toggle-play-btn");
       const nextBtn = card.querySelector(".next-track-btn");
 
       card.addEventListener("click", () => {
@@ -855,10 +900,15 @@
         }
       });
 
-      if (pauseBtn) {
-        pauseBtn.addEventListener("click", (e) => {
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          pauseMusicOnly();
+          if (isPlaying && currentTheme === theme) {
+            pauseMusicOnly();
+          } else {
+            const idxToPlay = theme === currentTheme && hasPlayedBefore ? currentIndex : 0;
+            playTrackAndStartTimer(theme, idxToPlay);
+          }
         });
       }
 
@@ -926,7 +976,7 @@
             <style>
               * { box-sizing: border-box; margin: 0; padding: 0; }
               body {
-                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+                font-family: "SF Pro Display", "SF Pro Text", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
                 background: ${PIP_BACKGROUNDS[currentTheme] || PIP_BACKGROUNDS.stardew};
                 color: #17181a;
                 height: 100vh;
