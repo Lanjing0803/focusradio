@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Focus Radio</title>
-    <link rel="icon" type="image/png" href='https://img.icons8.com/external-others-inmotus-design/67/external-W-kid-alphabet-others-inmotus-design-2.png'>
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cassandra&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -50,11 +48,9 @@
       color: var(--ink-strong);
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      gap: 14px;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -71,28 +67,26 @@
       display: grid;
       grid-template-columns: 1.24fr 0.76fr;
       align-items: center;
-      padding: 46px 52px 42px 48px;
+      padding: 46px 52px 58px 48px;
       gap: 36px;
       transition: background 0.45s ease;
     }
-.brand-logo {
-  position: absolute;
-  top: 16px;
-  left: 24px;
-  z-index: 6;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  user-select: none;
-}
 
-.brand-logo img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  display: block;
-}
+    .brand-logo {
+      position: absolute;
+      top: 16px;
+      left: 24px;
+      z-index: 6;
+      font-family: "Cassandra", cursive, sans-serif;
+      font-size: 1.45rem;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--ink-strong);
+      background: transparent;
+      border: none;
+      padding: 0;
+      user-select: none;
+    }
 
     /* 左侧列表区 */
     .track-zone {
@@ -112,7 +106,7 @@
       border: none;
       font-size: 0.78rem;
       font-weight: 500;
-      color: var(--muted);
+      color: #17181a;
     }
 
     .status-dot {
@@ -280,6 +274,13 @@
       color: var(--clock-ink);
     }
 
+    .flat-brain-icon {
+      width: 15px;
+      height: 15px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
     .sessions-badge {
       display: inline-flex;
       align-items: center;
@@ -409,7 +410,7 @@
     /* 倒计时结束“来电”反馈横幅 */
     .incoming-alert {
       position: absolute;
-      bottom: 18px;
+      bottom: 44px;
       left: 50%;
       transform: translate(-50%, 16px);
       z-index: 20;
@@ -492,12 +493,38 @@
       color: #ffffff;
     }
 
-    .page-footer {
-      width: 100%;
-      text-align: center;
-      font-size: 0.78rem;
+    /* 框体内部底部居中版权与 Prototype 链接 */
+    .stage-footer {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      font-size: 0.75rem;
       color: var(--muted);
       letter-spacing: 0.01em;
+    }
+
+    .stage-footer-sep {
+      opacity: 0.55;
+    }
+
+    .proto-link {
+      color: var(--ink-strong);
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 1px solid rgba(23, 24, 26, 0.26);
+      padding-bottom: 1px;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .proto-link:hover {
+      opacity: 0.72;
+      border-bottom-color: rgba(23, 24, 26, 0.65);
     }
 
     .bili-hidden-box {
@@ -512,12 +539,19 @@
     @media (max-width: 760px) {
       .stage {
         grid-template-columns: 1fr;
-        padding: 52px 22px 32px;
+        padding: 52px 22px 62px;
       }
 
       .track-item,
       .track-item:hover {
         transform: none;
+      }
+
+      .stage-footer {
+        flex-wrap: wrap;
+        justify-content: center;
+        white-space: normal;
+        width: calc(100% - 28px);
       }
     }
   </style>
@@ -525,12 +559,8 @@
 <body>
 
   <div class="stage" id="stage">
-<a class="brand-logo" href="#" aria-label="W logo">
-  <img
-    src="https://img.icons8.com/external-others-inmotus-design/67/external-W-kid-alphabet-others-inmotus-design-2.png"
-    alt="W"
-  />
-</a>
+    <div class="brand-logo" aria-label="ww logo">ww</div>
+
     <!-- 左侧状态与主题列表 -->
     <div class="track-zone" id="trackList">
       <div class="audio-status-bar">
@@ -596,7 +626,31 @@
     <!-- 右侧时钟与控制区 -->
     <div class="right-zone">
       <div class="focus-top-meta">
-        <div class="mode-badge">🧠 <span id="modeTitle">Focus</span></div>
+        <div class="mode-badge">
+          <svg class="flat-brain-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path
+              d="M9 3.2C7.4 3.2 6.2 4.1 5.9 5.3C4.4 5.5 3.3 6.8 3.3 8.4C3.3 9.4 3.8 10.3 4.5 10.9C4.2 11.4 4.1 12 4.2 12.6C4.4 13.9 5.6 14.8 7 14.8H9V3.2Z"
+              fill="#f9d5d8"
+              stroke="#471515"
+              stroke-width="1.35"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M9 3.2C10.6 3.2 11.8 4.1 12.1 5.3C13.6 5.5 14.7 6.8 14.7 8.4C14.7 9.4 14.2 10.3 13.5 10.9C13.8 11.4 13.9 12 13.8 12.6C13.6 13.9 12.4 14.8 11 14.8H9V3.2Z"
+              fill="#fde8ea"
+              stroke="#471515"
+              stroke-width="1.35"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M6.4 8.2H7.6M10.4 8.2H11.6M9 3.2V14.8"
+              stroke="#471515"
+              stroke-width="1.2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span id="modeTitle">Focus</span>
+        </div>
         <div class="sessions-badge">
           Sessions today: <strong id="sessionsCount">0</strong>
           <span><strong id="focusMinutesCount">0</strong> min</span>
@@ -636,12 +690,21 @@
       </div>
     </div>
 
+    <footer class="stage-footer">
+      <span>2026 © Designed by Wenge Wang</span>
+      <span class="stage-footer-sep" aria-hidden="true">·</span>
+      <a
+        class="proto-link"
+        href="https://www.figma.com/proto/ukk8XQWiU5p7qzzgLdmnIc/Untitled?node-id=1-7&p=f&t=ho6rPU3AnL2lU13u-0&scaling=scale-down&content-scaling=fixed&page-id=0%3A1"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Prototype</a>
+    </footer>
+
     <div class="bili-hidden-box">
       <iframe id="biliFrame" src="" scrolling="no" frameborder="0" allow="autoplay; fullscreen"></iframe>
     </div>
   </div>
-
-  <p class="page-footer">2026 © Designed by lanjing</p>
 
   <script>
     const PLAYLISTS = {
